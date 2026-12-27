@@ -1,6 +1,8 @@
 # RouteMindAI
 
-[Start the guided demo](http://localhost:5173/demo) · [Workflow](DEMO_GUIDE.md) · [Implementation and evidence](IMPLEMENTATION_STATUS.md) · [Database setup](DATABASE_SETUP.md) · [API](API_DOCUMENTATION.md) · [Data review](DATA_SOURCES.md) · [Algorithms](ALGORITHM_EXPLANATION.md) · [Viva](PROJECT_VIVA.md) · [Limitations](KNOWN_LIMITATIONS.md)
+[Start the guided demo](http://localhost:5173/demo) · [Workflow](DEMO_GUIDE.md) · [Implementation and evidence](IMPLEMENTATION_STATUS.md) · [Data verification report](DATA_VERIFICATION_REPORT.md) · [Backend integration status](BACKEND_INTEGRATION_STATUS.md) · [Database setup](DATABASE_SETUP.md) · [API](API_DOCUMENTATION.md) · [Data review](DATA_SOURCES.md) · [Algorithms](ALGORITHM_EXPLANATION.md) · [Viva](PROJECT_VIVA.md) · [Limitations](KNOWN_LIMITATIONS.md)
+
+**Related backend repository:** https://github.com/VineetVortex/routemindai-backend
 
 RouteMindAI is an Advanced Java project for exploring Indian logistics infrastructure, inspecting transport connections and testing the effects of a disruption. The React client reads the existing Tomcat REST services. The browser never opens a PostgreSQL connection.
 
@@ -27,7 +29,7 @@ Open [RouteMindAI locally](http://localhost:5173/). If PowerShell blocks the npm
 | `npm run build` | Generate the production bundle in `dist/` |
 | `npm run preview` | Inspect the built application locally |
 | `npm run lint` | Run the configured Oxlint checks |
-| `npm run test` | Run the dependency-free logic tests |
+| `npm run test` | Run the Node test suite (`23/23` tests across `network`, `planning`, `rail`, and `step11`) |
 
 ## Stack and structure
 
@@ -48,8 +50,14 @@ src/
   services/                 API client, local repositories and recommendations
   utils/                    Formatting, geography, CSV export and risk scoring
 public/favicon.svg          Original route and navigation logo
-tests/network.test.js       Node test suite
+tests/
+  network.test.js           Formatting, mapping, distributions and risk rules
+  planning.test.js          Distance, pricing, ETA, A*/Dijkstra and Yen tests
+  rail.test.js              Regional rail graph, alternatives and closure checks
+  step11.test.js            Step 11 simulation, ID normalization, outcome and Heap tests
 vite.config.js              Proxy, React and Tailwind plugins, build chunks
+DATA_VERIFICATION_REPORT.md Public hub coordinate review (incl. INPPG6 & INDEL4)
+BACKEND_INTEGRATION_STATUS.md Module-by-module storage and servlet audit
 PROJECT_VIVA_GUIDE.md       Demonstration notes and questions
 ```
 
@@ -99,6 +107,13 @@ Scores 0–24 are low, 25–49 moderate, 50–74 high and 75–100 critical. The
 ### Next backend steps
 
 Keep browser demonstration records separate. Authenticate the Java write endpoints before wider deployment. Integrate future agent results at `services/recommendations.js`. Candidate services cover weather, congestion, route optimization, cost, inventory, risk and orchestration. Operator-verified geometry, operational availability, historical data, authentication and live tracking still require backend support.
+
+## Recent updates (December 2026)
+
+- **Step 11 Guided Presentation & Disruption Lab:** Explicit `idle` / `validating` / `running` / `success` / `no_path` / `error` state machine in `Exercise.jsx`, string/numeric node ID normalization in `rail.js` & `outcome.js`, safe `loadAffected()` geometry traversal, `runToken` cancellation guard, inline loading/error/no-path banners with **Retry** & **Reset Simulation**, and complete Step 12 comparison / no-path report (`ImpactReport.jsx`) with CSV export and print-ready PDF styles.
+- **Disruption Map Visualization (`RailView.jsx`):** Grey dashed original route (haloed when overlapping), red affected segment/junction, green solid recalculated route, purple source, blue destination, color-swatch legend, and `visited / totalNodes` & `explored / totalEdges` metrics in both baseline and impact views.
+- **Offline English India Map (`English.jsx`, `region.js`, `map.css`, `Layers.jsx`):** DataMeet Indian state boundaries and landmass focus tint, point-in-polygon city filtering (71 Indian cities retained, neighboring-country clutter suppressed), italicized sea labels, scale-dependent labels with smart collision avoidance, cached `L.canvas` rail & freight overlays at zoom ≥ 8.5, live light/dark theme restyling, and route emphasis/dimming.
+- **Unified Route Calculations:** Matching scenario details (cargo weight, algorithm, cost, duration, IST arrival, assumptions breakdown, and simulation badge) carry cleanly from Route Planner / Demo into **View on Map**, **Compare**, **Recommendations**, and **Analytics** without leaking simulated values onto unrelated routes.
 
 ## Troubleshooting
 
@@ -172,7 +187,7 @@ The preprocessor chooses the closest retained node within 3 km for each terminal
 
 ### Java and PostgreSQL
 
-Open `C:\Development\RouteMindAI-Workspace\routemindai-backend` as an existing Maven WAR in Eclipse. Use Java release 21 and Tomcat 10.1 with the existing context. Configure the password environment variable read by DBConnection in the server launch settings. Start the existing PostgreSQL service and use the existing routemindai database. For a fresh environment restore the project owner’s schema and data first. The incremental migration does not initialize the base tables. From the backend root run `mvn test` and publish through Eclipse when approved. The existing DatabaseTest is a standalone main method. Maven can compile it while discovering zero test methods.
+Open `C:\Users\vinee\Downloads\Adavance JAVA Project\RouteMindAI-Workspace\routemindai-backend` (repo: https://github.com/VineetVortex/routemindai-backend) as an existing Maven WAR in Eclipse. Use Java release 21 and Tomcat 10.1 with the existing context. Configure the password environment variable read by DBConnection in the server launch settings. Start the existing PostgreSQL service and use the existing routemindai database. For a fresh environment restore the project owner’s schema and data first. The incremental migration does not initialize the base tables. From the backend root run `mvn test` and publish through Eclipse when approved. The existing DatabaseTest is a standalone main method. Maven can compile it while discovering zero test methods.
 
 The base schema checked through read-only JDBC metadata uses public.ports (port_id, port_name, port_code, port_type, city, state, country, latitude, longitude) and public.routes (route_id, source_port_id, destination_port_id, transport_mode, distance_km, estimated_hours, estimated_cost_inr, is_active). Verify actual column types and constraints in pgAdmin before migration.
 
