@@ -1,0 +1,34 @@
+[
+  {
+    "routeId": 1,
+    "sourcePort": "ICD Tughlakabad",
+    "sourceCode": "INTKD6",
+    "sourceLatitude": 28.509070,
+    "sourceLongitude": 77.289040,
+    "destinationPort": "Mundra Port",
+    "destinationCode": "INMUN1",
+    "destinationLatitude": 22.730000,
+    "destinationLongitude": 69.705000,
+    "transportMode": "RAIL",
+    "distanceKm": null,
+    "estimatedHours": null,
+    "estimatedCostINR": null,
+    "isActive": true
+  },
+  {
+    "routeId": 2,
+    "sourcePort": "ICD Tughlakabad",
+    "sourceCode": "INTKD6",
+    "sourceLatitude": 28.509070,
+    "sourceLongitude": 77.289040,
+    "destinationPort": "Jawaharlal Nehru Port",
+    "destinationCode": "INNSA1",
+    "destinationLatitude": 18.945278,
+    "destinationLongitude": 72.940000,
+    "transportMode": "RAIL",
+    "distanceKm": null,
+    "estimatedHours": null,
+    "estimatedCostINR": null,
+    "isActive": true
+  }
+]

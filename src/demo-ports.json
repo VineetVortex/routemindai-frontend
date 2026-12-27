@@ -1,0 +1,57 @@
+[
+  {
+    "portId": 1,
+    "portName": "ICD Tughlakabad",
+    "portCode": "INTKD6",
+    "portType": "DRY_PORT",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "latitude": 28.509070,
+    "longitude": 77.289040
+  },
+  {
+    "portId": 2,
+    "portName": "ICD Patparganj",
+    "portCode": "INPPG6",
+    "portType": "DRY_PORT",
+    "city": "Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "portId": 3,
+    "portName": "Delhi Air Cargo Complex",
+    "portCode": "INDEL4",
+    "portType": "AIR_CARGO",
+    "city": "New Delhi",
+    "state": "Delhi",
+    "country": "India",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "portId": 4,
+    "portName": "Mundra Port",
+    "portCode": "INMUN1",
+    "portType": "SEAPORT",
+    "city": "Mundra",
+    "state": "Gujarat",
+    "country": "India",
+    "latitude": 22.730000,
+    "longitude": 69.705000
+  },
+  {
+    "portId": 5,
+    "portName": "Jawaharlal Nehru Port",
+    "portCode": "INNSA1",
+    "portType": "SEAPORT",
+    "city": "Navi Mumbai",
+    "state": "Maharashtra",
+    "country": "India",
+    "latitude": 18.945278,
+    "longitude": 72.940000
+  }
+]

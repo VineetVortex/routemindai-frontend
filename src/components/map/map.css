@@ -1,0 +1,386 @@
+/* Offline India GIS map styling — supports both dark and light themes seamlessly */
+
+/* =========================================================
+   Dark theme (default & explicit .map-area.night)
+   ========================================================= */
+.map-area .leaflet-container {
+  background: #0a1f34;
+}
+:root .map-area.night .leaflet-container {
+  background: #0a1f34;
+}
+
+.map-area .shore {
+  fill: #15283c;
+  stroke: #304d68;
+  stroke-opacity: 0.72;
+}
+
+.map-area .india-halo {
+  fill: none;
+  stroke: #2f6c9a;
+  stroke-opacity: 0.34;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-area .india-fill {
+  fill: #1f3954;
+  fill-opacity: 0.94;
+  stroke: #5b90ba;
+  stroke-opacity: 0.78;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-area .river-outer {
+  fill: none;
+  stroke: #224666;
+  stroke-opacity: 0.32;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-area .river {
+  fill: none;
+  stroke: #3f87ba;
+  stroke-opacity: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-area .state-casing {
+  fill: none;
+  stroke: #0c1d2e;
+  stroke-opacity: 0.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-area .state-line {
+  fill: none;
+  stroke: #7ca3c4;
+  stroke-opacity: 0.68;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =========================================================
+   Light theme (:root[data-theme='light'] or .map-area.day)
+   ========================================================= */
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .leaflet-container {
+  background: #c7e1f1;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .shore {
+  fill: #e7e5da;
+  stroke: #a6bfd1;
+  stroke-opacity: 0.78;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .india-halo {
+  stroke: #6fa1c4;
+  stroke-opacity: 0.28;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .india-fill {
+  fill: #f9f7f0;
+  fill-opacity: 0.96;
+  stroke: #6b96b8;
+  stroke-opacity: 0.85;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .river-outer {
+  stroke: #9bc5e0;
+  stroke-opacity: 0.4;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .river {
+  stroke: #5ea5d4;
+  stroke-opacity: 0.88;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .state-casing {
+  stroke: #ffffff;
+  stroke-opacity: 0.65;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .state-line {
+  stroke: #7696ae;
+  stroke-opacity: 0.76;
+}
+
+/* =========================================================
+   Map Labels (English-only, priority + collision filtered)
+   ========================================================= */
+.map-area .town {
+  background: transparent;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: system-ui, -apple-system, sans-serif;
+  text-align: center;
+  color: #b7cde0;
+  text-shadow:
+    0 1px 2px #07192b,
+    0 0 4px #07192b;
+}
+
+.map-area .town .water {
+  font-style: italic;
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 2.2px;
+  color: #69a0cb;
+  opacity: 0.82;
+  text-shadow: 0 1px 2px #061829;
+}
+
+.map-area .town .state {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #8ab0ce;
+  opacity: 0.78;
+  text-shadow:
+    0 1px 2px #091d30,
+    0 0 3px #091d30;
+}
+
+.map-area .town .metro {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #eef5fc;
+  letter-spacing: 0.15px;
+  text-shadow:
+    0 1px 3px #051626,
+    0 0 5px #051626;
+}
+
+.map-area .town .metro::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.72;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.map-area .town .city {
+  font-size: 10.5px;
+  font-weight: 520;
+  color: #bfd4e6;
+  text-shadow:
+    0 1px 2px #07192b,
+    0 0 3px #07192b;
+}
+
+.map-area .town .station {
+  background: rgba(13, 31, 48, 0.92);
+  color: #ffd08d;
+  border: 1px solid #9d6834;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  text-shadow: none;
+}
+
+.map-area .town .station-minor {
+  background: rgba(13, 31, 48, 0.8);
+  color: #d6e4f2;
+  border: 1px solid rgba(110, 146, 178, 0.48);
+  border-radius: 3px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 13px;
+  text-shadow: none;
+}
+
+/* Light theme label overrides */
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .town {
+  color: #355066;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.92),
+    0 0 4px rgba(255, 255, 255, 0.92);
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .town .water {
+  color: #46789c;
+  opacity: 0.78;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .town .state {
+  color: #5b768b;
+  opacity: 0.82;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 3px rgba(255, 255, 255, 0.95);
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .town .metro {
+  color: #162e45;
+  text-shadow:
+    0 1px 0 #ffffff,
+    0 0 4px rgba(255, 255, 255, 0.95);
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .town .city {
+  color: #334e63;
+  text-shadow:
+    0 1px 0 #ffffff,
+    0 0 3px rgba(255, 255, 255, 0.92);
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .town .station {
+  background: rgba(255, 249, 238, 0.94);
+  color: #7c440d;
+  border-color: #c98c44;
+  box-shadow: 0 1px 2px rgba(15, 34, 54, 0.14);
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .town .station-minor {
+  background: rgba(255, 255, 255, 0.88);
+  color: #365066;
+  border-color: rgba(105, 136, 160, 0.5);
+}
+
+/* =========================================================
+   Inline freight / rail network legend pill (zoom >= 8.5)
+   ========================================================= */
+.map-area .map-freight-key {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(11, 25, 42, 0.88);
+  border: 1px solid rgba(112, 148, 180, 0.38);
+  color: #cfe0f0;
+  font: 500 10px/1.35 system-ui, sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.map-area .map-freight-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.map-area .map-freight-key .swatch-rail {
+  width: 16px;
+  border-top: 1.5px solid #8ea8c2;
+}
+
+.map-area .map-freight-key .swatch-freight {
+  width: 16px;
+  border-top: 2px dashed #e278ff;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .map-freight-key {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(108, 138, 164, 0.45);
+  color: #243b50;
+  box-shadow: 0 1px 6px rgba(15, 34, 54, 0.12);
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .map-freight-key .swatch-rail {
+  border-top-color: #6b8196;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .map-freight-key .swatch-freight {
+  border-top-color: #b832d1;
+}
+
+/* =========================================================
+   Scale bar theme polish
+   ========================================================= */
+.map-area .leaflet-control-scale-line {
+  background: rgba(11, 25, 42, 0.72);
+  border-color: #7da1c0;
+  color: #dce9f5;
+  text-shadow: none;
+  font-size: 10px;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .leaflet-control-scale-line {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: #537188;
+  color: #1f3548;
+}
+
+/* =========================================================
+   Route-focused & endpoint styling (Layers.jsx)
+   ========================================================= */
+.map-area .route-glow {
+  filter: blur(0.6px);
+}
+
+.map-area .hub-marker.selected {
+  outline: 3px solid #ffbf47;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(255, 191, 71, 0.24), 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.map-area .hub-marker.dimmed {
+  opacity: 0.56;
+  filter: saturate(0.55);
+}
+
+.map-area .hub-label {
+  background: rgba(10, 23, 41, 0.92);
+  border: 1px solid rgba(102, 138, 174, 0.6);
+  color: #f4f9ff;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.36),
+    0 0 0 1px rgba(7, 20, 34, 0.35);
+}
+
+.map-area .hub-label.endpoint-label {
+  border-color: rgba(255, 191, 71, 0.85);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.45),
+    0 0 0 2px rgba(255, 191, 71, 0.22);
+  font-weight: 650;
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .hub-label {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(78, 110, 138, 0.45);
+  color: #162a3d;
+  box-shadow:
+    0 2px 8px rgba(15, 34, 54, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+:is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .hub-label.endpoint-label {
+  background: #fffdf7;
+  border-color: #c98618;
+  color: #132536;
+  box-shadow:
+    0 2px 10px rgba(15, 34, 54, 0.2),
+    0 0 0 2px rgba(219, 148, 28, 0.24);
+}
+
+.map-area .flow-arrow.dimmed {
+  opacity: 0.38;
+  filter: none;
+}
+
+.map-area .flow-arrow.selected {
+  filter: drop-shadow(0 0 4px rgba(255, 191, 71, 0.55)) drop-shadow(0 1px 2px #051426);
+}
