@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import Markdown from 'react-markdown'
 import { useSearchParams } from 'react-router-dom'
-import { CheckCircle2, CircleAlert, Copy, Network, Sparkles } from 'lucide-react'
-import { Heading, Panel } from '../components/common/UI'
+import { CheckCircle2, CircleAlert, Copy, Network, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { Heading, IconButton, Modal, Panel } from '../components/common/UI'
 import { useApp } from '../context/useApp'
 import { requestError } from '../services/api'
 import { analysisError, freeRouter, pickModel } from '../utils/aiModels'
@@ -258,6 +258,11 @@ export default function Intelligence() {
     show(null)
     type('')
   }
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  function closeOptions() {
+    search('')
+    setOptionsOpen(false)
+  }
   const [query, search] = useState('')
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
@@ -480,7 +485,7 @@ export default function Intelligence() {
   const ideas = (
     <div className="ai-ideas">
       {prompts.map((q) => (
-        <button key={q} className="btn" disabled={busy} type="button" onClick={() => type(q)}>
+        <button key={q} className="btn" disabled={busy} type="button" onClick={() => { type(q); closeOptions() }}>
           {q}
         </button>
       ))}
@@ -494,6 +499,7 @@ export default function Intelligence() {
         title={chat ? 'AI Copilot' : 'AI Analysis Workspace'}
         action={
           <div className="actions">
+            <IconButton icon={SlidersHorizontal} label="AI options" disabled={busy} onClick={() => setOptionsOpen(true)} />
             {['Analysis', 'Copilot'].map((name, i) => (
               <button
                 key={name}
@@ -558,7 +564,7 @@ export default function Intelligence() {
               Up to 14 agents · Higher quota use and longer response times. Confirmation required.
             </p>
           )}
-          {failure && <p role="alert">{failure} Refresh models under options.</p>}
+          {failure && <p role="alert">{failure} Refresh models in AI options.</p>}
           {loading && <p role="status">Loading models…</p>}
           {invalid && <p role="alert">Selected context is unavailable in this dataset.</p>}
           <label>
@@ -577,23 +583,6 @@ export default function Intelligence() {
               }
             />
           </label>
-
-          <details open={(!!query && !model) || undefined}>
-            <summary>
-              Search models, shipment &amp; prompts ·{' '}
-              {id
-                ? shipment
-                  ? refCode(shipment)
-                  : 'Unavailable'
-                : legs.length
-                  ? 'Selected services'
-                  : context.dataset}
-            </summary>
-            <div className="stack pt-3">
-              {controls}
-              {ideas}
-            </div>
-          </details>
 
           <small>Exclude credentials, personal information and confidential details.</small>
           {error && (
@@ -616,6 +605,15 @@ export default function Intelligence() {
           )}
         </form>
       </Panel>
+      {optionsOpen && (
+        <Modal title="AI options" close={closeOptions}>
+          <div className="stack">
+            {controls}
+            {modelSelect}
+            {ideas}
+          </div>
+        </Modal>
+      )}
       {!chat && <AgentNetwork result={result} models={models} model={model} choose={choose} busy={busy} />}
       {result && <Results result={result} models={models} />}
     </div>
