@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { severity } from '../../utils/severity'
+import { useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import { GeoJSON, CircleMarker, Tooltip } from 'react-leaflet'
 import { RouteFacts } from '../common/NetworkDetails'
 import { routeName } from '../../utils/network'
@@ -24,12 +25,36 @@ import { PortMarker, RoutePolyline } from './Layers'
 
 import Scenario from '../common/Scenario'
 import English from './English'
+import Simulation from './Simulation'
 import { bounds, indiaBounds } from './region'
 const india = [22.9734, 78.6569]
-const defaults = { type: '', mode: '', active: false, routes: true, ports: true }
+const defaults = {
+  source: '',
+  destination: '',
+  risk: '',
+  type: '',
+  mode: '',
+  active: false,
+  routes: true,
+  ports: true,
+}
 
 export default function LogisticsMap({ expanded = false, focusPort, focusRoute, legs, searchId }) {
-  const { requests, ports, routes, history } = useApp()
+  const { requests, ports, routes, history, ops } = useApp()
+  const activity = useMemo(() => {
+    const hubs = new Map(ports.map((p) => [p.portCode, { stock: 0, jobs: 0 }]))
+    const origins = new Map(routes.map((r) => [r.routeId, r.sourceCode]))
+    for (const item of ops.stock) {
+      const hub = hubs.get(ops.demo ? item.warehouse?.replace(/^DEMO\//, '') : item.warehouse)
+      if (hub) hub.stock++
+    }
+    for (const shipment of ops.jobs) {
+      const hub = hubs.get(origins.get(shipment.route_id))
+      if (hub && ['Planned', 'Dispatched', 'In transit', 'Delayed'].includes(shipment.status)) hub.jobs++
+    }
+    return hubs
+  }, [ports, routes, ops.stock, ops.jobs, ops.demo])
+  const [networkMode, setNetworkMode] = useState('')
   const [base, setBase] = useState('')
   const [overlay, setOverlay] = useState('')
   const [layer, setLayer] = useState(null)
@@ -56,11 +81,16 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
   const [filters, setFilters] = useState(defaults)
   const frame = useRef(null)
   const [compact, setCompact] = useState(false)
-  const validPorts = useMemo(() => ports.filter(mapped), [ports])
-  const validRoutes = useMemo(() => routes.filter(drawable), [routes])
+  const validPorts = useMemo(() => ports.filter(p => mapped(p) && !p.portCode?.startsWith('Z9EX')), [ports])
+  const validRoutes = useMemo(() => routes.filter(r => drawable(r) && !r.sourceCode?.startsWith('Z9EX')), [routes])
   const byType = (p) => !filters.type || p.portType === filters.type
   const byMode = (r) =>
-    (!filters.mode || filters.mode === r.transportMode) && (!filters.active || r.isActive)
+    (!filters.source || r.sourceCode === filters.source) &&
+    (!filters.destination || r.destinationCode === filters.destination) &&
+    (!filters.risk || severity(r) === filters.risk) &&
+    (!networkMode || networkMode === r.transportMode) &&
+    (!filters.mode || filters.mode === r.transportMode) &&
+    (!filters.active || r.isActive)
   const codes = new Set(ports.filter(byType).map((p) => p.portCode))
   const lines = validRoutes.filter(
     (r) => byMode(r) && (!filters.type || codes.has(r.sourceCode) || codes.has(r.destinationCode)),
@@ -68,7 +98,7 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
   const hubs = validPorts.filter(
     (p) =>
       byType(p) &&
-      ((!filters.active && !filters.mode) ||
+      ((!filters.source && !filters.destination && !filters.risk && !filters.active && !filters.mode) ||
         routes.some((r) => byMode(r) && [r.sourceCode, r.destinationCode].includes(p.portCode))),
   )
   const visiblePorts = filters.ports ? hubs : []
@@ -104,7 +134,7 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
             reset: true,
             animate: false,
           })
-        else map.fitBounds(indiaBounds, { padding: [18, 24] })
+        else map.fitBounds(indiaBounds, { padding: [18, 24], animate: false, reset: true })
       }
       frame.current()
     },
@@ -131,20 +161,31 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
             String(r.routeId) === focusRoute || (validTrip && legs?.split(',').includes(String(r.routeId))),
         ),
       )
-    else fit(validPorts, validRoutes)
+    else fit([], [])
     // Reframe only on new geometry or a navigation request. Preserve manual pans on refresh.
   }, [map, ready, signature, validPorts, validRoutes, focusPort, focusRoute, legs, validTrip, fit])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!map) return
     const observer = new ResizeObserver(() => {
       if (!map.getContainer().clientWidth || !map.getContainer().clientHeight) return
       setCompact(map.getContainer().clientWidth < 500)
+      // Prevent a resize from starting a second bounds pan during animation cleanup.
+      map.setMaxBounds([])
+      map.stop()
       map.invalidateSize({ pan: true, animate: false })
       frame.current?.()
+      map.panInsideBounds(bounds, { animate: false })
+      map.setMaxBounds(bounds)
     })
     observer.observe(map.getContainer())
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      if (map.getPane('mapPane')) {
+        map.setMaxBounds([])
+        map.stop()
+      }
+    }
   }, [map])
 
   useEffect(() => {
@@ -157,35 +198,37 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
   }, [full])
 
   const port = ports.find((p) => 'p' + p.portId === selected)
-  const route = routes.find((r) => 'r' + r.routeId === selected)
+  const route = routes.find((r) => 'r' + r.routeId === selected && !r.sourceCode?.startsWith('Z9EX'))
   const entry = history.find((h) => h.id === searchId)
   const best = entry?.results?.[0]
   const scenario =
-    route && best && (
-      (best.ids.length === 1 &&
-        String(best.ids[0]) === String(route.routeId) &&
-        best.codes[0] === route.sourceCode &&
-        best.codes.at(-1) === route.destinationCode) ||
+    route &&
+    best &&
+    ((best.ids.length === 1 &&
+      String(best.ids[0]) === String(route.routeId) &&
+      best.codes[0] === route.sourceCode &&
+      best.codes.at(-1) === route.destinationCode) ||
       (validTrip &&
         selected === 'r' + focusRoute &&
         best.ids.length === trip.length &&
-        best.ids.every((id, i) => String(id) === trip[i]))
-    )
+        best.ids.every((id, i) => String(id) === trip[i])))
       ? entry
       : null
   const choose = (r) => {
     map?.closePopup()
     setSelected(r ? 'r' + r.routeId : '')
-    setFilters({ ...defaults, only: !!r && filters.only })
+    setFilters((old) => ({ ...old, routes: true, only: !!r && old.only }))
     setLandmark(null)
     if (r && drawable(r) && map)
       requestAnimationFrame(() => {
-        map.invalidateSize()
+        if (!map.getPane('mapPane')) return
+        map.invalidateSize({ animate: false })
         fit([], [r])
       })
-    else fit(validPorts, validRoutes)
+    else fit(hubs, lines)
   }
   const close = () => setModal('')
+  const routeUnavailable = ready && focusRoute && !routes.some((r) => String(r.routeId) === focusRoute)
   const controls = (
     <div className="actions map-tools">
       <IconButton label="Find a port" icon={Search} onClick={() => setModal('search')} />
@@ -213,26 +256,14 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
       action={controls}
       className={'map-panel' + (expanded ? ' expanded' : '') + (full ? ' fullscreen' : '')}
     >
-      {expanded && (
+      {expanded && ((route && drawable(route)) || routeUnavailable) && (
         <div className="map-select">
-          <select
-            aria-label="Select route"
-            value={route?.routeId || ''}
-            onChange={(e) => choose(routes.find((r) => String(r.routeId) === e.target.value))}
-          >
-            <option value="">Entire network</option>
-            {routes.map((r) => (
-              <option key={r.routeId} value={r.routeId}>
-                #{r.routeId} · {routeName(r)}
-              </option>
-            ))}
-          </select>
           {route && drawable(route) && (
             <button className="text-link" onClick={() => fit([], validRoutes.filter(highlight))}>
               Fit selected route
             </button>
           )}
-          {ready && focusRoute && !routes.some((r) => String(r.routeId) === focusRoute) && (
+          {routeUnavailable && (
             <span role="alert" className="amber">
               Route ID unavailable
             </span>
@@ -265,7 +296,7 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
           zoomSnap={0.25}
           zoomControl={false}
           minZoom={3}
-          maxBounds={bounds}
+          trackResize={false}
           maxBoundsViscosity={1}
           worldCopyJump={false}
           maxZoom={18}
@@ -278,7 +309,7 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
               key={overlay}
               data={layer.data}
               interactive={false}
-              style={{ color: overlay === 'tracks' ? '#95a7bf' : '#de7aff', weight: 1.5, opacity: 0.72 }}
+              style={{ color: overlay === 'tracks' ? '#999999' : '#ffac66', weight: 1.5, opacity: 0.72 }}
             />
           )}
           {(filters.junctions ? stations.filter((s) => s.junction && s.id !== landmark?.id) : [])
@@ -297,7 +328,8 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
             <RoutePolyline
               key={r.routeId}
               route={r}
-              dim={!!route&&!highlight(r)} selected={highlight(r)}
+              dim={!!route && !highlight(r)}
+              selected={highlight(r)}
               onSelect={() => choose(r)}
               onDetails={() => setModal('route')}
             />
@@ -306,13 +338,10 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
             <PortMarker
               key={p.portId + '-' + (route?.routeId ?? 'network') + compact}
               port={p}
+              activity={activity.get(p.portCode)}
               routes={requests.routes.data}
               hideLabel={!!route && ![route.sourceCode, route.destinationCode].includes(p.portCode)}
-              left={
-                compact
-                  ? p.longitude !== west
-                  : visiblePorts.length > 1 && p.longitude === west
-              }
+              left={compact ? p.longitude !== west : visiblePorts.length > 1 && p.longitude === west}
               selected={selected === 'p' + p.portId}
               onSelect={() => {
                 setFilters((old) => ({ ...old, only: false }))
@@ -322,6 +351,26 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
             />
           ))}
         </MapContainer>
+        {map && (
+          <Simulation
+            map={map}
+            routes={routes}
+            ops={ops}
+            filters={filters}
+            mode={networkMode}
+            setMode={setNetworkMode}
+            full={full}
+            setFull={setFull}
+            focus={selected.startsWith('r') ? selected.slice(1) : ''}
+            onPick={setSelected}
+            reset={() => {
+              setFilters(defaults)
+              setSelected('')
+              setNetworkMode('')
+              fit([], [])
+            }}
+          />
+        )}
         <div className="zoom-tools">
           <IconButton icon={Plus} label="Zoom in" onClick={() => map?.zoomIn()} />
           <IconButton icon={Minus} label="Zoom out" onClick={() => map?.zoomOut()} />
@@ -329,7 +378,7 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
             icon={Crosshair}
             label="Fit network"
             onClick={() => {
-              change(defaults)
+              setFilters(defaults)
               fit(validPorts, validRoutes)
             }}
           />
@@ -337,13 +386,14 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
             icon={RotateCcw}
             label="Reset India view"
             onClick={() => {
-              change(defaults)
+              setFilters(defaults)
               setSelected('')
+              setNetworkMode('')
               fit([], [])
             }}
           />
         </div>
-        {!visiblePorts.length && !visibleRoutes.length && (
+        {!filters.routes && !visiblePorts.length && !visibleRoutes.length && (
           <div className="map-message center">
             {ready ? 'No mapped records in this view' : 'Loading network…'}
           </div>
@@ -392,6 +442,19 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
       )}
       <div className="map-footer">
         <div className="map-legend">
+          {ops.ready && (
+            <>
+              <span>
+                <i style={{ background: '#f0f0f0', borderRadius: 2 }} />
+                Warehouse stock records
+              </span>
+              <span>
+                <i style={{ background: '#ff8a32' }} />
+                Active shipment origin · no GPS
+              </span>
+              <b>{ops.demo ? 'Demo' : 'Operations'}</b>
+            </>
+          )}
           {types.map((t) => (
             <span key={t} className={t}>
               <i />
@@ -401,10 +464,10 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
           {validRoutes.some((r) => r.geometry) && (
             <span>
               <i className="line-key" />
-              Computed rail
+              Mapped geometry
             </span>
           )}
-          <span>··· Approximate</span>
+          <span>··· Schematic / terminal gap</span>
           {route && <span className="amber">Selected</span>}
           {filters.junctions && <span className="orange">Junction</span>}
         </div>
@@ -494,7 +557,7 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
             <button
               className="btn"
               onClick={() => {
-                change(defaults)
+                setFilters(defaults)
                 setOverlay('')
                 setBase('')
               }}
@@ -523,7 +586,7 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
                 <button
                   key={p.portId}
                   onClick={() => {
-                    change(defaults)
+                    setFilters(defaults)
                     setSelected('p' + p.portId)
                     if (mapped(p)) {
                       fit([p], [])
@@ -551,9 +614,7 @@ export default function LogisticsMap({ expanded = false, focusPort, focusRoute, 
                 </button>
               ))}
             {!stations.some((s) => matches(query, s.name, s.code)) &&
-              !ports.some((p) => matches(query, p.portName, p.portCode, p.city)) && (
-                <p>No matching ports.</p>
-              )}
+              !ports.some((p) => matches(query, p.portName, p.portCode, p.city)) && <p>No matching ports.</p>}
           </div>
         </Modal>
       )}

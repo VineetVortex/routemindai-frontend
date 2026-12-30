@@ -90,7 +90,7 @@ export default function RailView({ paths, simulation, impact, affected }) {
             (first.trace || [])
               .slice(0, frame)
               .map(([a, b], i) => (
-                <Polyline key={'trace' + i} positions={[flip(a), flip(b)]} color="#e879f9" weight={4} />
+                <Polyline key={'trace' + i} positions={[flip(a), flip(b)]} color="#ffb06a" weight={4} />
               ))}
           {(impact || !frame || frame >= n) &&
             lines.map((line, i) => {
@@ -99,8 +99,8 @@ export default function RailView({ paths, simulation, impact, affected }) {
               const color = impact
                 ? isRevised
                   ? '#16c784'
-                  : '#8797ac'
-                : ['#f59e0b', '#06b6d4', '#9177ff'][i] || '#9177ff'
+                  : '#919191'
+                : ['#ff8a32', '#d3b798', '#ad9075'][i] || '#ad9075'
               const weight = impact ? (isOriginal ? (isSameTrack ? 8 : 6) : 4) : i ? 3 : 5
               const dashArray = impact ? (isOriginal ? '8 6' : undefined) : i ? '9 7' : undefined
               const tipLabel = impact
@@ -148,7 +148,7 @@ export default function RailView({ paths, simulation, impact, affected }) {
               key={i}
               center={p}
               radius={7}
-              fillColor={i ? '#2584ff' : '#9554ff'}
+              fillColor={i ? '#ed942a' : '#b44900'}
               fillOpacity={1}
               color="#ffffff"
               weight={2}

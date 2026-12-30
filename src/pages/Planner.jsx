@@ -370,6 +370,8 @@ function PlannerInner({ params }) {
                         Estimates exclude unknown terminal gaps. Arrival is indicative. Verify the service
                         and cargo restrictions.
                       </p>
+                      <Link className="btn" to={"/command?route="+r.ids.join(",")}>Analyze Risk with AI</Link>
+                      {r.ids.length===1&&<Link className="btn primary" to={'/shipments?search='+result.id+'&path='+i}>Create shipment</Link>}
                       {!i && (
                         <div className="actions">
                           <Link
@@ -396,6 +398,7 @@ function PlannerInner({ params }) {
                   </Panel>
                 ))}
                 <div className="actions">
+                  <Link className="btn" to="/recommendations">Rank latest paths</Link>
                   <Link className="btn" to={'/compare?search=' + result.id}>
                     Compare results
                   </Link>

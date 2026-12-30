@@ -12,7 +12,8 @@ import { money, routeName } from '../utils/network'
 import ImpactReport from '../components/common/ImpactReport'
 import { outcome, references } from '../algorithms/outcome'
 import { shipments } from '../services/demoStorage'
-import { api } from '../services/api'
+import {intersects} from '../algorithms/playback'
+import {refCode} from '../context/operations'
 
 const backup = snapshotRoutes.map(enrich)
 
@@ -86,7 +87,7 @@ function friendlyWorkerError(message) {
 }
 
 export default function Exercise({ demo = false }) {
-  const { ports: livePorts, routes: liveRoutes, setImpact, setHistory, requests, shipmentAccess } = useApp()
+  const { ports: livePorts, routes: liveRoutes, setImpact, setHistory, requests, ops } = useApp()
   const offline = demo && (requests.ports.error || requests.routes.error)
   const ports = offline ? snapshotPorts : livePorts,
     routes = offline ? backup : liveRoutes
@@ -270,6 +271,8 @@ export default function Exercise({ demo = false }) {
       stamp(new Date())
       status(state)
       setImpact({ kind: kinds[kind], first, next: data.results[0] || null, a: args })
+      ops.alert('Simulation · '+kinds[kind],'/risk?route='+r.routeId)
+      if(kind<2&&data.results.length)ops.alert('Simulation · Alternative available','/recommendations')
       void loadAffected(token).catch(() => {
         if (runToken.current === token) list('Shipment details unavailable')
       })
@@ -290,13 +293,7 @@ export default function Exercise({ demo = false }) {
         })
         const ids = affectedRoutes.map((x) => x.routeId)
         const local = await shipments.list().catch(() => null)
-        const db =
-          !offline && shipmentAccess
-            ? await api
-                .get('/shipments', { timeout: 2500 })
-                .then((x) => x.data)
-                .catch(() => null)
-            : null
+        const db = !offline&&ops.ready?ops.jobs.filter(x=>kind>=2||!x.plan?.nodeIds||intersects(x.plan.nodeIds,closed)).map(x=>({...x,reference:refCode(x)})):null
         if (runToken.current !== activeToken) return
         const refs = (items) => references(items, ids)
         list(
@@ -305,7 +302,7 @@ export default function Exercise({ demo = false }) {
             ' · Local shipments ' +
             (refs(local) || 'none') +
             ' · Database shipments ' +
-            (shipmentAccess ? refs(db) || 'none' : 'connect on Shipments to include'),
+            (db ? refs(db) || 'none' : 'unavailable'),
         )
       }
     } catch (e) {
@@ -348,7 +345,7 @@ export default function Exercise({ demo = false }) {
   const simulation = (
     <Panel
       title={demo ? steps[step] : 'Rail disruption lab'}
-      action={<Badge tone="amber">Simulation · fictional inputs</Badge>}
+      action={<Badge tone="amber">Simulation Mode · fictional inputs</Badge>}
     >
       <fieldset
         data-phase={phase}
@@ -490,6 +487,7 @@ export default function Exercise({ demo = false }) {
                 <Link className="text-link" to={'/compare?search=' + snapshot}>
                   Compare baseline paths
                 </Link>
+                {!offline&&<Link className="btn primary" to={'/shipments?search='+snapshot}>Create shipment</Link>}
               </div>
             )}
             {(!demo || step === 8) && (

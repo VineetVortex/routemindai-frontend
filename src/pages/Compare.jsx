@@ -31,9 +31,9 @@ export default function Compare() {
           name: routeName(r),
           from: r.sourceCode,
           to: r.destinationCode,
-          basis: method[r.distanceSource],
+          basis:r.distanceKm==null?'Not available':method[r.distanceSource],
           mode: r.transportMode,
-          km: r.km,
+          km: r.distanceKm,
           hours: r.estimatedHours,
           cost: r.estimatedCostINR,
           changes: null,
@@ -47,7 +47,7 @@ export default function Compare() {
   const valid = (k) => same && rows.every((r) => Number.isFinite(r[k]))
   const values = (k) => rows.map((r) => r[k])
   const format = (k, n) =>
-    k === 'cost'
+    n==null?'Not available':k === 'cost'
       ? money(n)
       : k === 'km'
         ? km(n)
@@ -211,7 +211,7 @@ export default function Compare() {
                                 stackId="a"
                                 dataKey={key}
                                 name={charges[key] || metrics[key] || 'Freight'}
-                                fill={['#488eff', '#a178fa', '#24c9e3', '#22c89b', '#f8ae49', '#e685bf'][i]}
+                                fill={['#ff8a32', '#c58a57', '#dedede', '#a3a3a3', '#f8ae49', '#de6d54'][i]}
                               />
                             ))}
                           </BarChart>

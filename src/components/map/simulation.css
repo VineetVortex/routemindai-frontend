@@ -1,0 +1,93 @@
+.map-area .ex-icon {
+  display: grid;
+  place-items: center;
+  background: #171717;
+  border: 1px solid #555;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0009;
+}
+.map-area .ex-line {
+  cursor: pointer;
+}
+.ex-tools,
+.ex-card {
+  position: absolute;
+  z-index: 540;
+  color: #f3f3f3;
+  background: #121212f5;
+  border: 1px solid #424242;
+  border-radius: 9px;
+  font-size: 11px;
+  box-shadow: 0 3px 12px #0004;
+  line-height: 1.5;
+}
+.ex-tools {
+  left: 58px;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  width: fit-content;
+  max-width: calc(100% - 68px);
+  overflow-x: auto;
+  padding: 3px;
+  gap: 2px;
+  scrollbar-width: thin;
+}
+.ex-tools button,
+.ex-card button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 7px;
+  min-height: 28px;
+  min-width: 28px;
+  flex: none;
+  white-space: nowrap;
+  color: #eee;
+  background: transparent;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.ex-tools button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ex-tools button:is(:hover, [aria-pressed='true']),
+.ex-card button:is(:hover, [aria-pressed='true']) {
+  background: #382619;
+  color: #ffad69;
+  border-color: #ae6028;
+}
+.ex-tools button svg,
+.ex-card button svg {
+  width: 14px;
+  height: 14px;
+}
+.ex-tools i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.ex-card {
+  right: 10px;
+  top: 62px;
+  max-height: calc(100% - 76px);
+  overflow: auto;
+  width: min(275px, calc(100% - 66px));
+  padding: 12px;
+  z-index: 550;
+  font-size: 12px;
+}
+.ex-card > button {
+  float: right;
+}
+.ex-card strong,
+.ex-card a {
+  color: #ffab64;
+}
+.ex-card p,
+.ex-card div {
+  margin: 5px 0;
+}

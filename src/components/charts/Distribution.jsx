@@ -1,11 +1,11 @@
 import { BarChart, Bar, CartesianGrid, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { Empty } from '../common/UI'
 
-const palette = ['#4287ff', '#a178fa', '#24c9e3', '#22c89b', '#f8ae49', '#f47791']
+const palette = ['#ff8a32', '#cc7040', '#e6b784', '#a3a3a3', '#f59e0b', '#ef4444']
 const colors = {
-  Seaport: '#4287ff', 'Sea Port': '#4287ff', 'Dry Port': '#a178fa', 'Air Cargo': '#24c9e3', 'River Port': '#22c89b',
-  Active: '#29c48c', Inactive: '#8c9eb7', Mapped: '#4287ff', Pending: '#f8ae49', Connected: '#24c9e3', Unconnected: '#8c9eb7',
-  Rail: '#4287ff', Road: '#a178fa', Sea: '#22c89b', Air: '#24c9e3',
+  Seaport: '#ff8a32', 'Sea Port': '#ff8a32', 'Dry Port': '#cc7040', 'Air Cargo': '#e6b784', 'River Port': '#a3a3a3',
+  Active: '#4ade80', Inactive: '#888888', Mapped: '#ff8a32', Pending: '#f59e0b', Connected: '#e6b784', Unconnected: '#888888',
+  Rail: '#ff8a32', Road: '#cc7040', Sea: '#a3a3a3', Air: '#e6b784',
 }
 function tip({ active, payload, label }) {
   if (!active || !payload?.length) return null

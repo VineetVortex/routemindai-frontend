@@ -1,3 +1,4 @@
+import Operations from '../components/charts/Operations'
 import Scenario from '../components/common/Scenario'
 import { Download } from 'lucide-react'
 import { useApp } from '../context/useApp'
@@ -22,6 +23,7 @@ export default function Analytics() {
     <Heading title="Analytics" subtitle="Current network records. Connectivity includes all recorded routes, regardless of active status.">
       <button className="btn primary" disabled={!records.length} onClick={() => exportCSV('analytics', records)}><Download />Export CSV</button>
     </Heading>
+    <Operations charts/>
     {history[0] && (
       <Panel title="Latest planning scenario (separate from stored DB counts)">
         <div className="pad">

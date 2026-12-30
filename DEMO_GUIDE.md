@@ -1,8 +1,10 @@
+> Historical project notes. For current deployment, verification and API behavior see [README](README.md), [test report](FINAL_TEST_REPORT.md) and [API contract](API_DOCUMENTATION.md). Earlier status and endpoint observations may differ.
+
 # Classroom Demonstration Guide
 
 Start PostgreSQL and the Java module in Tomcat (optional — if the API is unreachable, `/demo` automatically uses the dated offline snapshot and the bundled local `graph.json` track network).
 
-From `C:\Users\vinee\routemindai-frontend`, run:
+From `.`, run:
 
 ```powershell
 npm.cmd run dev

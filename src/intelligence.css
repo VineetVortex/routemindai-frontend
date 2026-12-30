@@ -1,0 +1,280 @@
+.startup {
+  background: radial-gradient(ellipse at 50% 43%, #103151, #071426 56%, #050d1b);
+}
+.startup strong {
+  font-size: 18px;
+  color: white;
+}
+.startup .identity img,
+.startup circle {
+  animation: nodeBeat 1.3s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.startup circle:nth-child(odd) {
+  animation-delay: -0.65s;
+  stroke: #ffbb82;
+}
+.boot-progress {
+  height: 3px;
+  background: #223957;
+  border-radius: 4px;
+  width: min(72vw, 310px);
+  overflow: hidden;
+}
+.boot-progress:before {
+  display: block;
+  content: '';
+  background: linear-gradient(90deg, #e66d20, #ff8a32);
+  height: 100%;
+  animation: bootFill 1.85s both;
+  transform-origin: left;
+}
+@keyframes bootFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes nodeBeat {
+  to {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 6px #22c8c077);
+  }
+}
+.shell .nav-group a.active {
+  box-shadow: inset 3px 0 #ff8a32;
+}
+.shell .btn.primary,
+.access .btn.primary {
+  background: #b34c08;
+  border-color: #138980;
+  color: white;
+}
+.shell .btn.primary:hover,
+.access .btn.primary:hover {
+  background: #08685f;
+}
+.ai-room,
+.ai-room *,
+.agent-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ai-room .panel:first-of-type {
+  background: linear-gradient(115deg, #16c9b112, transparent 55%, #297afa0c), var(--panel);
+}
+.ai-options,
+.agent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.ai-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.ai-room label {
+  display: grid;
+  gap: 8px;
+  font-weight: 550;
+}
+.ai-room :is(textarea, input, select) {
+  width: 100%;
+  padding: 11px;
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font: inherit;
+}
+.ai-room :focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.ai-summary,
+.ai-ideas,
+.run-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ai-summary {
+  padding: 14px 18px;
+  border-left: 3px solid #22bda9;
+  background: var(--surface);
+  border-radius: 8px;
+}
+.ai-summary svg {
+  color: #23b8a7;
+}
+.ai-ideas .btn {
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+.ai-room summary {
+  cursor: pointer;
+  color: var(--link);
+  font-size: 13px;
+}
+.agent-grid details summary {
+  padding: 18px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.agent-grid summary svg {
+  display: inline-block;
+  width: 18px;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.agent-grid summary small {
+  display: block;
+  margin-top: 6px;
+}
+.ai-room pre {
+  white-space: pre-wrap;
+  max-height: 260px;
+  overflow: auto;
+  padding: 14px;
+  background: var(--page);
+  border-radius: 10px;
+}
+.ai-room article {
+  padding: 18px;
+  border-radius: 14px;
+  line-height: 1.65;
+}
+.ai-room .question {
+  margin-left: auto;
+  max-width: 88%;
+  background: var(--selected);
+}
+.ai-room .reply {
+  border-left: 3px solid #27b6a4;
+  background: var(--surface);
+}
+.run-line {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.run-line:hover {
+  color: var(--link);
+}
+.agent-grid .pad.stack {
+  max-height: 320px;
+  overflow: auto;
+}
+.ai-room .answer {
+  overflow-x: auto;
+  line-height: 1.7;
+}
+.ai-room .answer .btn {
+  margin-top: 12px;
+}
+.hub-marker.op-stock:after,
+.hub-marker.op-jobs:before {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #0c172b;
+  background: #f0f0f0;
+  border-radius: 3px;
+}
+.hub-marker.op-jobs:before {
+  top: auto;
+  bottom: -4px;
+  border-radius: 100%;
+  background: #ff8a32;
+}
+.map-legend {
+  flex-wrap: wrap;
+}
+.leaflet-container .hub-label.endpoint-label {
+  border: 2px solid #22bda9;
+}
+.zoom-tools button:focus-visible {
+  outline: 2px solid #1bbba7;
+}
+@media (max-width: 680px) {
+  .ai-summary {
+    gap: 7px;
+    padding: 10px;
+  }
+  .ai-ideas .btn {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .ai-room article {
+    padding: 12px;
+  }
+  .zoom-tools button {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .startup,
+  .startup *,
+  .boot-progress:before {
+    animation: none !important;
+  }
+}
+
+.agent-branches {
+  border-top: 2px solid var(--border);
+  padding-top: 18px;
+}
+.agent-branches details {
+  position: relative;
+  overflow: visible;
+}
+.agent-branches details:before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  height: 18px;
+  left: 28px;
+  border-left: 2px solid var(--link);
+}
+.agent-branches details summary:hover {
+  background: var(--surface);
+  border-radius: 12px;
+}
+
+.model-ring .model-flow { animation: modelFlow 1.2s linear infinite }
+.model-ring .model-wave { transform-box: fill-box; transform-origin: center; animation: modelWave 1.9s ease-out infinite }
+.model-ring g[role=button]:is(:focus-visible,:hover) circle:last-of-type { stroke:var(--link); stroke-width:5 }
+@keyframes modelFlow {to {stroke-dashoffset:-42}}
+@keyframes modelWave {from {transform:scale(.93);opacity:1} to {transform:scale(1.23);opacity:.12}}
+@media(prefers-reduced-motion:reduce){
+ .model-ring :is(.model-flow,.model-wave){ animation:none }
+}
+
+.model-ring .model-orbit {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: modelRevolution 60s linear infinite;
+}
+.model-orbit g[role=button] text {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: modelRevolution 60s linear infinite reverse;
+}
+@keyframes modelRevolution { to { transform: rotate(1turn); } }
+.model-orbit:has([role=button]:is(:hover,:focus-visible)),
+.model-orbit:has([role=button]:is(:hover,:focus-visible)) text {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .model-ring .model-orbit, .model-orbit g[role=button] text { animation: none; }
+}

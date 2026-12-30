@@ -47,7 +47,7 @@ export function enrich(r) {
       : f
         ? 'Computed railway network path'
         : direct != null
-          ? 'Approximate connection'
+          ? 'Schematic connection · no verified path'
           : 'Geometry unavailable',
   }
 }

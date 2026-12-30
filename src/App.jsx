@@ -7,6 +7,10 @@ import Ports from './pages/Ports'
 import RoutesPage from './pages/Routes'
 import Settings from './pages/Settings'
 
+const Intelligence=lazy(()=>import('./pages/Intelligence'))
+const ShipmentDesk = lazy(() => import('./pages/ShipmentDesk'))
+import Stock from './pages/Stock'
+const Track = lazy(() => import('./pages/Track'))
 const Exercise = lazy(() => import('./pages/Exercise'))
 const Planner = lazy(() => import('./pages/Planner'))
 const Compare = lazy(() => import('./pages/Compare'))
@@ -27,9 +31,12 @@ export default function App() {
           <Route path="map" element={<NetworkMap />} />
           <Route path="ports" element={<Ports />} />
           <Route path="routes" element={<RoutesPage />} />
-          <Route path="shipments" element={<DemoPage key="shipments" shipment />} />
-          <Route path="inventory" element={<DemoPage key="inventory" />} />
-          <Route path="risk" element={<RiskIntelligence />} />
+          <Route path="shipments" element={<ShipmentDesk />} />
+          <Route path="inventory" element={<Stock />} />
+          <Route path="track/:shipmentId" element={<Track />} />
+          <Route path="local/shipments" element={<DemoPage key="shipments" shipment />} />
+          <Route path="local/inventory" element={<DemoPage key="inventory" />} />
+          <Route path="command" element={<Intelligence key="command"/>}/><Route path="risk" element={<RiskIntelligence />} />
           <Route path="recommendations" element={<Recommendations />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="settings" element={<Settings />} />

@@ -1,3 +1,4 @@
+import Ranking from '../components/common/Ranking'
 import { Link } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
 import { useApp } from '../context/useApp'
@@ -16,7 +17,7 @@ export default function Recommendations() {
   return (
     <>
       <Heading
-        title="AI Recommendations"
+        title="Route Recommendations"
         badge={<Badge tone="purple">Rule-based simulation</Badge>}
         subtitle="Review alternative gateways for a user-provided scenario. AI agents and live monitoring are pending."
       >
@@ -45,6 +46,7 @@ export default function Recommendations() {
           </div>
         </Panel>
       )}
+      {best&&<Ranking entry={last}/>}
       {best && (
         <Panel title="Latest planning decision">
           <div className="stack pad">

@@ -1,16 +1,3 @@
-import { api } from '../services/api'
-const database = {
-  async list() {
-    const { data } = await api.get('/inventory')
-    if (!Array.isArray(data)) throw Error()
-    return data
-  },
-  async save(item) {
-    await api[item.version == null ? 'post' : 'put']('/inventory', item)
-    return this.list()
-  },
-}
-import ShipmentDesk from './ShipmentDesk'
 import { useEffect, useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { shipments, inventory } from '../services/demoStorage'
@@ -33,7 +20,7 @@ const priorities = ['Standard', 'High', 'Urgent']
 const stockStatus = (r) => (r.stock <= r.reorder ? 'Low stock' : 'In stock')
 const message = 'Cannot access local demo records. Check browser storage permissions and available space.'
 
-function Editor({ remote, shipment, row, rows, close, save }) {
+function Editor({ shipment, row, rows, close, save }) {
   const { ports, routes } = useApp()
   const [draft, setDraft] = useState(
     row || (shipment ? { priority: priorities[0], status: statuses[0] } : {}),
@@ -111,7 +98,7 @@ function Editor({ remote, shipment, row, rows, close, save }) {
       await save(item)
       close()
     } catch {
-      setError(remote ? 'Check SKU uniqueness and values, or reload the record.' : message)
+      setError(message)
       setSaving(false)
     }
   }
@@ -121,7 +108,7 @@ function Editor({ remote, shipment, row, rows, close, save }) {
       close={close}
       variant="editor"
     >
-      <Badge tone="amber">{remote ? 'PostgreSQL inventory' : 'Local demo · This browser only'}</Badge>
+      <Badge tone="amber">Local demo · This browser only</Badge>
       <form className="form-grid" onSubmit={submit}>
         {field('product', 'Product name')}
         {shipment ? (
@@ -181,8 +168,7 @@ function Editor({ remote, shipment, row, rows, close, save }) {
 }
 
 export default function DemoPage({ shipment = false }) {
-  const [remote, switchStore] = useState(false)
-  const service = shipment ? shipments : remote ? database : inventory
+  const service = shipment ? shipments : inventory
   const { ports, routes, requests } = useApp()
   const [rows, setRows] = useState([])
   const [error, setError] = useState('')
@@ -201,12 +187,12 @@ export default function DemoPage({ shipment = false }) {
         if (mounted) setRows(data)
       })
       .catch(() => {
-        if (mounted) setError(remote ? 'Check Tomcat and migration V003.' : message)
+        if (mounted) setError(message)
       })
     return () => {
       mounted = false
     }
-  }, [service, remote])
+  }, [service])
 
   const status = (r) => (shipment ? r.status : stockStatus(r))
   const filtered = rows.filter(
@@ -240,28 +226,15 @@ export default function DemoPage({ shipment = false }) {
     <>
       <Heading
         title={shipment ? 'Shipments' : 'Inventory'}
-        badge={<Badge tone="amber">{remote ? 'PostgreSQL' : 'Local demo'}</Badge>}
-        subtitle={
-          remote
-            ? 'Stock records from the inventory API. Local items remain in this browser.'
-            : 'Local demo records stay in this browser. Database records are separate.'
-        }
+        badge={<Badge tone="amber">Local demo</Badge>}
+        subtitle="Local demo records stay in this browser. Database records are separate."
       >
-        {!shipment && (
-          <button
-            className="btn"
-            onClick={() => {
-              setQuery('')
-              setFilter('')
-              setOther('')
-              setRows([])
-              setError('')
-              switchStore(!remote)
-            }}
-          >
-            {remote ? 'Use local demo' : 'Connect PostgreSQL'}
-          </button>
-        )}
+        <button
+          className="btn"
+          onClick={() => window.location.assign(shipment ? '/shipments' : '/inventory')}
+        >
+          Back to PostgreSQL
+        </button>
         <button
           className="btn primary"
           disabled={!canShip || !!error}
@@ -271,7 +244,7 @@ export default function DemoPage({ shipment = false }) {
           Add {name}
         </button>
       </Heading>
-      {shipment && <ShipmentDesk />}
+
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -317,9 +290,7 @@ export default function DemoPage({ shipment = false }) {
         <DataTable
           rows={filtered}
           rowKey="id"
-          empty={
-            rows.length ? 'No matching records' : (remote ? 'No database ' : 'No local ') + name + 's yet'
-          }
+          empty={rows.length ? 'No matching records' : 'No local ' + name + 's yet'}
           columns={[
             {
               header: 'Product',
@@ -358,13 +329,11 @@ export default function DemoPage({ shipment = false }) {
                     label={'Edit ' + r.product}
                     onClick={() => setModal({ type: 'edit', row: r })}
                   />
-                  {!remote && (
-                    <IconButton
-                      icon={Trash2}
-                      label={'Delete ' + r.product}
-                      onClick={() => setModal({ type: 'delete', row: r })}
-                    />
-                  )}
+                  <IconButton
+                    icon={Trash2}
+                    label={'Delete ' + r.product}
+                    onClick={() => setModal({ type: 'delete', row: r })}
+                  />
                 </div>
               ),
             },
@@ -373,13 +342,13 @@ export default function DemoPage({ shipment = false }) {
       </Panel>
       {modal?.type === 'edit' && (
         <Editor
-          {...{ remote, shipment, row, rows, close }}
+          {...{ shipment, row, rows, close }}
           save={async (item) => setRows(await service.save(item))}
         />
       )}
       {modal?.type === 'details' && (
         <Modal title={row.product} variant="drawer" close={close}>
-          <Badge tone="amber">{remote ? 'PostgreSQL' : 'Local demo'}</Badge>
+          <Badge tone="amber">Local demo</Badge>
           <Details entries={[...fields.map(([key, fn]) => [key, fn(row)]), ['Status', status(row)]]} />
           <button className="btn" disabled={!canShip} onClick={() => setModal({ type: 'edit', row })}>
             Edit {name}

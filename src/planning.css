@@ -77,6 +77,9 @@
   .map-panel.expanded:has(.rail-panel) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 310px;
+    grid-template-rows: auto minmax(460px, 1fr) auto;
+  }
+  .map-panel.expanded:has(.rail-panel):has(.map-select) {
     grid-template-rows: auto auto minmax(460px, 1fr) auto;
   }
   .map-panel.expanded :is(.panel-head, .map-select, .map-footer) {
@@ -130,20 +133,20 @@
 }
 
 .map-area .leaflet-container {
-  background: #0e2943;
+  background: #151515;
 }
 .shore {
-  fill: #203851;
-  stroke: #42607b;
+  fill: #292929;
+  stroke: #555555;
 }
 .river {
-  stroke: #356689;
+  stroke: #464646;
 }
 .town {
   font: 550 11px/16px system-ui;
   text-align: center;
-  color: #b9ccdf;
-  text-shadow: 0 1px 2px #071e33;
+  color: #cccac7;
+  text-shadow: 0 1px 2px #101010;
 }
 :is(:root[data-theme='light'] .map-area:not(.night), .map-area.day) .shore {
   fill: #f2f1e9;
@@ -160,7 +163,7 @@
   background: #c4dff0;
 }
 :root .map-area.night .leaflet-container {
-  background: #0e2943;
+  background: #151515;
 }
 @media (min-width: 980px) {
   .map-panel.expanded:not(.fullscreen) {
@@ -317,7 +320,7 @@ fieldset.stack input {
 .swatch-original {
   width: 22px;
   height: 0;
-  border-top: 3px dashed #8797ac;
+  border-top: 3px dashed #919191;
 }
 .swatch-revised {
   width: 22px;
@@ -334,13 +337,13 @@ fieldset.stack input {
 .swatch-best {
   width: 22px;
   height: 3px;
-  background: #f59e0b;
+  background: #ff8a32;
   border-radius: 2px;
 }
 .swatch-alt {
   width: 22px;
   height: 0;
-  border-top: 3px dashed #06b6d4;
+  border-top: 3px dashed #d3b798;
 }
 .swatch-src,
 .swatch-dst {
@@ -350,10 +353,10 @@ fieldset.stack input {
   border: 1.5px solid #ffffff;
 }
 .swatch-src {
-  background: #9554ff;
+  background: #b44900;
 }
 .swatch-dst {
-  background: #2584ff;
+  background: #ed942a;
 }
 .rail-meta {
   font-size: 12px;

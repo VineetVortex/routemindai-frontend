@@ -1,20 +1,33 @@
 # PostgreSQL setup
 
-The inspected public schema on 27 December 2026 contained ports and routes. Both keys are bigint. The existing Java DBConnection reads server-side credentials. Keep these in the Tomcat environment. Never put them in Vite, source files or screenshots.
+For a new local installation use PostgreSQL 19 on localhost port 5432. As a database administrator, create a login called routemind_user with a private password using the pgAdmin role dialog. Create routemindai owned by that role. Connect as the owner. Supply DB_PASSWORD to the Java process only.
 
-## Enable optional persistence
+Back up existing databases before any changes. From the backend src/main/resources/db/migration directory, review and apply each missing script once in numeric order using the Query Tool. These migrations are manual. Do not rerun them on an existing schema.
 
-1. Open the existing routemindai database in pgAdmin. Confirm the active database and role. Review the SQL under `C:\Development\RouteMindAI-Workspace\routemindai-backend\src\main\resources\db\migration` against the target schema. Back up the database first.
-2. Execute V002__shipments.sql and V003__inventory.sql in Query Tool. Each transaction only adds missing objects. Existing tables with conflicting definitions require manual review. V001__reviewed_network.sql is independent and optional. No migration runs automatically.
-3. In the backend root use `mvn test` then `mvn package` with a JDK supporting Java 21. In Eclipse update the Maven project, publish the existing module on Tomcat 10.1 and restart that server. Keep the existing context routemindai-backend and PostgreSQL configuration.
-4. Check /api/health, /api/shipments and /api/inventory on the Java context. New collections should return JSON arrays. A 404 usually means the servlet has not been published. A 503 can mean missing tables or missing database access.
-5. Open Shipments and choose Connect. On Inventory choose Connect PostgreSQL. Browser records stay separate. Review records and manually re-enter only approved items. No automatic synchronization or import occurs.
+- V000 creates empty ports and routes tables with identity keys, constraints and relationships. Skip it if the network tables already exist. PostgreSQL 19 provides gen_random_uuid directly. No extra extension is required by these scripts.
+- V001 adds optional reviewed geometry and coordinate provenance tables. It is independent.
+- V002 adds shipments with UUID references and versioned shipment_events.
+- V003 adds inventory_items and case-insensitive SKU uniqueness per warehouse.
+- V004 adds request IDs, shipment path snapshots, timestamps, demo flags, fractional tonnes, reserved stock and stock_movements. Existing generic inventory remains in units. The trigger moves stock in the same transaction as the servlet event. Existing creation dates remain unknown.
+- V005 adds rma_users and an indexed optional shipment customer_id. Empty accounts enable loopback-only local operations. Provisioning any account activates sign-in for operations. Health and network reads remain public.
 
-## Relationships
+Check installation before publishing. Both queries are read only.
 
-- ports.port_id is referenced by routes.source_port_id and routes.destination_port_id.
-- shipments.id is generated. The reference is a unique UUID. route_id fixes one assignment to an existing active service. Origin and destination follow that route. There is no reassignment history or individual container registry.
-- shipment_events has a composite key of shipment_id and version. Version zero records creation. Each status change increments the shipment version and inserts an event in the same transaction. A stale version or closed shipment cannot be updated.
-- inventory_items has a UUID, product, warehouse, SKU, available stock, reorder threshold, unit price and version. A unique index ignores case for warehouse and SKU. The API offers create and edit. Persistent records have no deletion action.
+```sql
+SELECT current_database(),current_user,to_regclass('public.stock_movements'),to_regclass('public.rma_users');
+SELECT demo,status,count(*) FROM public.shipments GROUP BY demo,status;
+```
 
-Use a restricted runtime role and authenticated HTTPS access before sharing beyond a trusted local demonstration. The existing app has no authentication or tenant isolation. No migration was applied to the user's main database.
+## First administrator required for the UI
+
+For the publication checkout set ROUTEMIND_ADMIN_USERS in the provisioning terminal to one or two private usernames separated by a comma. Only the first two entries are considered. Use identifiers of at most 64 characters. The CLI accepts ADMIN only. This variable is unnecessary in the running servlet. The CLI also needs DB_PASSWORD in its process environment.
+
+After Maven packaging, run this in an interactive PowerShell terminal at the backend root, replacing the username placeholder.
+
+```powershell
+java -cp "target/classes;target/routemindai-backend/WEB-INF/lib/*" com.routemindai.servlet.Accounts your_allowed_username ADMIN
+```
+
+Enter and confirm a unique 15–128 character password at the hidden prompt. The CLI stores a salt and PBKDF2-HMAC-SHA256 hash. Creating the first account enables sign-in. Additional roles exist in the schema and filter but cannot be provisioned through this CLI.
+
+For a separate synthetic installation see [EX26 setup and guarded cleanup](scripts/EX26-DEMO.md). The scripts modify records. Never apply them to operational data.

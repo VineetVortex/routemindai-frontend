@@ -50,7 +50,7 @@ function resolveTooltipPlacement(map, lat, lon, preferLeft) {
   return { direction: preferLeft ? 'left' : 'right', offset: [preferLeft ? -16 : 16, 0] }
 }
 
-export function PortMarker({ port, routes, selected, onSelect, onDetails, left, hideLabel }) {
+export function PortMarker({ port, activity, routes, selected, onSelect, onDetails, left, hideLabel }) {
   const map = useMap()
   const [placement, setPlacement] = useState(() =>
     resolveTooltipPlacement(map, port.latitude, port.longitude, left),
@@ -60,7 +60,9 @@ export function PortMarker({ port, routes, selected, onSelect, onDetails, left, 
     const update = () => {
       const next = resolveTooltipPlacement(map, port.latitude, port.longitude, left)
       setPlacement((prev) =>
-        prev.direction === next.direction && prev.offset[0] === next.offset[0] && prev.offset[1] === next.offset[1]
+        prev.direction === next.direction &&
+        prev.offset[0] === next.offset[0] &&
+        prev.offset[1] === next.offset[1]
           ? prev
           : next,
       )
@@ -73,7 +75,12 @@ export function PortMarker({ port, routes, selected, onSelect, onDetails, left, 
   }, [map, port.latitude, port.longitude, left])
 
   const markerClass =
-    'hub-marker ' + port.portType + (selected ? ' selected' : '') + (hideLabel ? ' dimmed' : '')
+    'hub-marker ' +
+    port.portType +
+    (activity?.stock ? ' op-stock' : '') +
+    (activity?.jobs ? ' op-jobs' : '') +
+    (selected ? ' selected' : '') +
+    (hideLabel ? ' dimmed' : '')
   const { node, icon } = useIcon(markerClass, 32)
   const tooltipClass = hideLabel
     ? 'hub-label secondary-label'
@@ -116,6 +123,8 @@ export function PortMarker({ port, routes, selected, onSelect, onDetails, left, 
           </p>
           <p>{[port.city, port.state, port.country].filter(Boolean).join(', ')}</p>
           <p>{coordinates(port)}</p>
+          {activity?.stock > 0 && <p>Warehouse items · {activity.stock}</p>}
+          {activity?.jobs > 0 && <p>Active shipment origins · {activity.jobs}</p>}
           <p>Connected routes · {routes ? connected(routes, port.portCode).length : 'Unavailable'}</p>
           <button className="text-link" onClick={onDetails}>
             View details →
@@ -140,14 +149,8 @@ export function RoutePolyline({ route, dim, selected, onSelect, onDetails }) {
   const arrowClass = 'flow-arrow' + (selected ? ' selected' : '') + (dim ? ' dimmed' : '')
   const { node, icon } = useIcon(arrowClass, selected ? 21 : 18)
 
-  const color = selected
-    ? '#ffbf47'
-    : dim
-      ? '#6e849c'
-      : route.isActive
-        ? '#408bff'
-        : '#94a3b8'
-  const casingColor = selected ? '#0a223d' : '#0d3666'
+  const color = selected ? '#ff8a32' : dim ? '#a8a5a2' : route.isActive ? '#ff994e' : '#888888'
+  const casingColor = selected ? '#261709' : '#181411'
 
   return (
     <>
@@ -159,7 +162,7 @@ export function RoutePolyline({ route, dim, selected, onSelect, onDetails }) {
           ]}
           interactive={false}
           pathOptions={{
-            color: selected ? '#f7cf7f' : '#8ea2b8',
+            color: selected ? '#ffb978' : '#aaaaaa',
             weight: selected ? 2 : 1.5,
             opacity: dim ? 0.2 : 0.78,
             dashArray: '3 4',
@@ -171,7 +174,7 @@ export function RoutePolyline({ route, dim, selected, onSelect, onDetails }) {
           positions={points}
           interactive={false}
           className="route-glow"
-          pathOptions={{ color: '#ffbf47', opacity: 0.26, weight: 13, lineCap: 'round', lineJoin: 'round' }}
+          pathOptions={{ color: '#ff8a32', opacity: 0.26, weight: 13, lineCap: 'round', lineJoin: 'round' }}
         />
       )}
       <Polyline

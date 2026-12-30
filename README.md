@@ -1,132 +1,79 @@
-# RouteMindAI
+# RouteMindAI · Logistics workspace
 
-[Start the guided demo](http://localhost:5173/demo) · [Workflow](DEMO_GUIDE.md) · [Implementation and evidence](IMPLEMENTATION_STATUS.md) · [Data verification report](DATA_VERIFICATION_REPORT.md) · [Backend integration status](BACKEND_INTEGRATION_STATUS.md) · [Database setup](DATABASE_SETUP.md) · [API](API_DOCUMENTATION.md) · [Data review](DATA_SOURCES.md) · [Algorithms](ALGORITHM_EXPLANATION.md) · [Viva](PROJECT_VIVA.md) · [Limitations](KNOWN_LIMITATIONS.md)
+**AI-Powered Multi-Agent Supply Chain Risk Navigator**
 
-**Related backend repository:** https://github.com/VineetVortex/routemindai-backend
+[React workspace](https://github.com/VineetVortex/routemindai-frontend) · [Java service](https://github.com/VineetVortex/routemindai-backend) · [HTTP contract](https://github.com/VineetVortex/routemindai-frontend/blob/main/API_DOCUMENTATION.md)
 
-RouteMindAI is an Advanced Java project for exploring Indian logistics infrastructure, inspecting transport connections and testing the effects of a disruption. The React client reads the existing Tomcat REST services. The browser never opens a PostgreSQL connection.
+A delayed shipment can change which route is feasible and how much stock a warehouse can promise. RouteMindAI brings the transport network, shipment events and inventory movements into one local workspace. Dispatchers can compare alternatives, simulate disruptions and review risks before making a decision.
 
-## Run locally
+```mermaid
+flowchart LR
+    UI[React 19 + Leaflet] --> Proxy[Vite /api]
+    Proxy --> Java[Tomcat 10.1 + Jakarta Servlets]
+    Java -->|JDBC| DB[(PostgreSQL)]
+    Java -->|Java HTTP Client| AI[OpenRouter]
+    UI --> Worker[Route planning worker]
+    Worker --> Geo[Local rail graph and GeoJSON]
+```
 
-Use the **outer** project directory. The similarly named child folder is a separate starter project and is outside the application.
+## Run both projects
 
-1. Use a Node.js version supported by the installed Vite package, such as Node 22.12+ or Node 26, with npm.
-2. Start PostgreSQL and the existing Java project on Tomcat 10.1. The expected context path is `/routemindai-backend` on port 8080.
-3. For a fresh checkout, install the locked dependencies with `npm ci`. Skip installation if dependencies are already installed.
-4. Start Vite from PowerShell.
+Install Git, a JDK supporting release 21, Maven 3.9+, PostgreSQL 19 and Node.js 26 with npm. Use two sibling checkouts.
 
-```powershell
-Set-Location 'C:\Users\vinee\routemindai-frontend'
+```sh
+git clone https://github.com/VineetVortex/routemindai-backend.git
+git clone https://github.com/VineetVortex/routemindai-frontend.git
+cd routemindai-backend
+mvn test
+mvn clean package
+```
+
+1. Follow [database and account setup](https://github.com/VineetVortex/routemindai-frontend/blob/main/DATABASE_SETUP.md). On a fresh database apply V000, optional V001 and V002 through V005 once in order. V000 supplies empty network tables. Use the [synthetic EX26 guide](https://github.com/VineetVortex/routemindai-frontend/blob/main/scripts/EX26-DEMO.md) on an isolated demonstration installation for sample records.
+2. Set `DB_PASSWORD` in Tomcat's process environment and optionally `OPENROUTER_API_KEY` for AI. Keep both out of Vite. Copy `target/routemindai-backend.war` into Tomcat 10.1's webapps directory and start Tomcat on port 8080. Alternatively publish the Maven WAR project from Eclipse with context root `routemindai-backend`.
+3. Check [health](http://localhost:8080/routemindai-backend/api/health). From the frontend checkout run the following commands.
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run build
 npm run dev
 ```
 
-Open [RouteMindAI locally](http://localhost:5173/). If PowerShell blocks the npm script shim, use `npm.cmd run dev`.
+Open [localhost:5173](http://localhost:5173). The default Axios base is `/api`. Vite proxies it to Tomcat and rewrites cookie paths. Leave `VITE_API_BASE_URL` unset for this setup. A static build needs its own API proxy and SPA fallback.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the development server with the Java proxy |
-| `npm ls --depth=0` | Inspect installed direct dependencies |
-| `npm run build` | Generate the production bundle in `dist/` |
-| `npm run preview` | Inspect the built application locally |
-| `npm run lint` | Run the configured Oxlint checks |
-| `npm run test` | Run the Node test suite (`23/23` tests across `network`, `planning`, `rail`, and `step11`) |
+## Demonstration
 
-## Stack and structure
+- Provision an administrator before first use and sign in. The UI blocks account-free LOCAL mode. Check the dashboard, select demo data and compare shipment status with available and reserved stock by warehouse.
+- Open the network map, filter services and compare routes in the planner. Play or pause a simulated journey. Movement is illustrative, **not live GPS**. Synthetic inactive services may be hidden by active-only filters.
+- Review analytics, rankings and reports. In the Intelligence Center, inspect the context before asking Copilot a question. Only send data approved for external processing.
 
-The client uses React 19, JSX, JavaScript modules, Vite, Tailwind CSS v4, React Router, Axios, Leaflet, React Leaflet, Lucide, Recharts and locally served Inter. The separate backend targets Java 21, Jakarta Servlet 6, Tomcat 10.1, Maven, JDBC, Gson and PostgreSQL.
+## API and storage
 
-```text
-src/
-  main.jsx                  React entry point, providers, fonts and CSS
-  App.jsx                   Browser routes and lazy pages
-  index.css                 Theme tokens, layout, map styling and breakpoints
-  components/
-    common/                 Tables, dialogs, status, detail views and error boundary
-    layout/                 Navigation, search, notifications and preferences
-    map/                    Leaflet map, filters, markers, arrows and popups
-    charts/                 Reusable distribution charts
-  context/                  Shared API state, preferences and current scenario
-  pages/                    Twelve views, with shared demo record management
-  services/                 API client, local repositories and recommendations
-  utils/                    Formatting, geography, CSV export and risk scoring
-public/favicon.svg          Original route and navigation logo
-tests/
-  network.test.js           Formatting, mapping, distributions and risk rules
-  planning.test.js          Distance, pricing, ETA, A*/Dijkstra and Yen tests
-  rail.test.js              Regional rail graph, alternatives and closure checks
-  step11.test.js            Step 11 simulation, ID normalization, outcome and Heap tests
-vite.config.js              Proxy, React and Tailwind plugins, build chunks
-DATA_VERIFICATION_REPORT.md Public hub coordinate review (incl. INPPG6 & INDEL4)
-BACKEND_INTEGRATION_STATUS.md Module-by-module storage and servlet audit
-PROJECT_VIVA_GUIDE.md       Demonstration notes and questions
-```
+Paths below are relative to `/api`. Jakarta Servlet 6 handlers use Gson for JSON and JDBC for database access.
 
-## Data flow
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /health, /ports, /routes, /network | Health, network lists and optional reviewed geometry |
+| GET, POST, DELETE | /session | Read identity, sign in or sign out |
+| GET, POST | /shipments | List or create shipments |
+| GET, PUT | /shipments/{id} | Inspect or update a shipment |
+| GET, POST | /shipments/{id}/events | Read or append status events |
+| GET, POST, PUT | /inventory | Read, create or update stock |
+| GET | /ai/models | Discover free model IDs |
+| POST | /ai/analyze | Analyze a brief using mode, data and optional model |
 
-React requests JSON from the same origin during development. Vite forwards the request to the Tomcat context and changes the upstream host header. The servlet handles the request, Java uses JDBC to query the `routemindai` database on PostgreSQL port 5432, and Gson encodes the result. Database connection settings stay with Java.
+Shipments store plan snapshots and versioned events. V004 adds stock reservations, movement history and demo flags. V005 adds accounts and customer assignment. With accounts enabled, use the session cookie and CSRF header for writes. Sessions expire after 30 idle minutes. Keep the app and proxy on loopback.
 
-| Browser GET | Tomcat GET | Data |
-| --- | --- | --- |
-| [Health](http://localhost:5173/api/health) | `http://localhost:8080/routemindai-backend/api/health` | Backend, database and overall health |
-| [Ports](http://localhost:5173/api/ports) | `http://localhost:8080/routemindai-backend/api/ports` | Port IDs, official codes, types, cities, states and coordinates |
-| [Routes](http://localhost:5173/api/routes) | `http://localhost:8080/routemindai-backend/api/routes` | Joined source and destination details, mode, estimates and active flag |
+## Intelligence workflow
 
-`AppProvider` requests the three resources in parallel once at startup and on refresh or retry. A replacement request cancels the previous batch. Each resource has independent loading, error and response state. The Axios timeout is ten seconds. Successful responses can remain visible while refreshing. Failed resources show an explicit error and no invented data. The last complete refresh updates only after all three requests succeed. Click the connectivity indicator for individual results.
+The model registry caches nonempty discovery results for ten minutes and filters IDs ending in `:free`. Quick, Multi-Agent and Deep request up to 1, 5 and 14 agents respectively, subject to availability. Roles cover route planning, inventory, delivery performance and supply chain risk. Java schedules work with CompletableFuture and a shared semaphore limits simultaneous agent calls to three. Partial responses retain successful analyses. Model discovery does not establish that inference will succeed.
 
-### Configuration
+## Verification and limits
 
-The default API prefix is `/api`. A production host can forward this prefix to the servlet context. Alternatively, set a public build-time prefix in `.env.production.local`, including the API path, and rebuild.
+Node tests exercise routing, simulation, operations and AI response handling. Maven compiles the Java checks and packages the WAR. The standalone Java checks require separate execution in a disposable environment. Review scripts before running them because some write demo records. Never use a working database as a test fixture.
 
-```dotenv
-VITE_API_BASE_URL=https://your-host.example/routemindai-backend/api
-```
-
-Keep credentials and private tokens out of all `VITE_*` values. For a different API origin, configure the server to allow the frontend origin through CORS. Serve the SPA at the site root and return `index.html` for application paths on reload. Exclude API and static asset paths from that fallback. The Vite development proxy is separate from the production web server.
-
-## What to demonstrate
-
-- **Overview and Network Map** show counts computed from current records, operational status, location gaps and a geographic network. Use Layers to filter by hub type, mode, active flag or visibility. Click a marker, a direction arrow or a line. Use search, fit, reset, fullscreen and zoom. Leaflet renders local Natural Earth land, rivers and English or Latin-script city names. No tile key or external tile request is needed.
-- **Ports and Routes** support search, filters, sorting, details and CSV export. Ports also have cards. Select at least two visible routes to compare them. A route is active when its stored flag is true. Verify actual service with the operator. Null costs and times display as “Not estimated” and null distances as “Not available”.
-- **Analytics** calculates seven current distributions. Each route contributes to each distinct endpoint’s connectivity, including inactive links. Export contains the available chart data. There is no historical feed.
-- **Shipments and Inventory** retain their local demos. After publishing the new servlets and applying V002 and V003, use Connect on Shipments or Connect PostgreSQL on Inventory for separate persistent data. Add, inspect, edit, filter and delete records. Shipment choices use matching active route records. The low-stock rule is stock less than or equal to the reorder level. Local entries are specific to this browser and origin. Avoid sensitive data. Clearing browser storage removes the demos.
-- **Risk Intelligence and AI Recommendations** share the last submitted scenario in memory. Reload or reset clears it. The rules inspect stored routes and the user’s assumptions. Rail disruption and planner simulations report scenario-based differences. There is no live forecast or booking service.
-- **Settings** changes the theme, sidebar and local profile. Vineet Kumar is a configurable demo name. No sign-in occurs. Use Ctrl+K or Cmd+K to search pages, ports and routes.
-
-Map coordinates must be finite numbers within geographic ranges. A missing pair stays visible as “Location pending”. Solid computed paths use the local OpenStreetMap extract described below. Dotted gaps and schematic links are approximations. Arrows show direction. No GPS data is used. The map works from local application assets.
-
-### Simulation assumptions
-
-Severity is an integer from 1 to 5. Delay and additional cost are non-negative. An omitted cost contributes zero to this hypothetical score.
-
-```text
-score = round(12 × severity + min(delayHours / 2, 25) + min(extraINR / 10000, 15))
-```
-
-Scores 0–24 are low, 25–49 moderate, 50–74 high and 75–100 critical. The weights are illustrative and identical across categories. Port impact includes all incoming and outgoing records. Route impact includes the selected route only. The engine excludes affected links and searches for active routes from the original source to a different gateway. A new gateway requires independent confirmation of onward transport and total cost.
-
-### Next backend steps
-
-Keep browser demonstration records separate. Authenticate the Java write endpoints before wider deployment. Integrate future agent results at `services/recommendations.js`. Candidate services cover weather, congestion, route optimization, cost, inventory, risk and orchestration. Operator-verified geometry, operational availability, historical data, authentication and live tracking still require backend support.
-
-## Recent updates (December 2026)
-
-- **Step 11 Guided Presentation & Disruption Lab:** Explicit `idle` / `validating` / `running` / `success` / `no_path` / `error` state machine in `Exercise.jsx`, string/numeric node ID normalization in `rail.js` & `outcome.js`, safe `loadAffected()` geometry traversal, `runToken` cancellation guard, inline loading/error/no-path banners with **Retry** & **Reset Simulation**, and complete Step 12 comparison / no-path report (`ImpactReport.jsx`) with CSV export and print-ready PDF styles.
-- **Disruption Map Visualization (`RailView.jsx`):** Grey dashed original route (haloed when overlapping), red affected segment/junction, green solid recalculated route, purple source, blue destination, color-swatch legend, and `visited / totalNodes` & `explored / totalEdges` metrics in both baseline and impact views.
-- **Offline English India Map (`English.jsx`, `region.js`, `map.css`, `Layers.jsx`):** DataMeet Indian state boundaries and landmass focus tint, point-in-polygon city filtering (71 Indian cities retained, neighboring-country clutter suppressed), italicized sea labels, scale-dependent labels with smart collision avoidance, cached `L.canvas` rail & freight overlays at zoom ≥ 8.5, live light/dark theme restyling, and route emphasis/dimming.
-- **Unified Route Calculations:** Matching scenario details (cargo weight, algorithm, cost, duration, IST arrival, assumptions breakdown, and simulation badge) carry cleanly from Route Planner / Demo into **View on Map**, **Compare**, **Recommendations**, and **Analytics** without leaking simulated values onto unrelated routes.
-
-## Troubleshooting
-
-| Symptom | Check |
-| --- | --- |
-| Services unavailable or HTTP 500 | Open the Tomcat health URL directly, then the proxy URL. Confirm port 8080, servlet context and the Java database connection. Retry in the app. |
-| HTML or unexpected JSON | Check the API prefix, browser Network tab and server rewrites. A fallback to the SPA can return HTML with status 200. |
-| Missing pin or line | Inspect latitude and longitude in the JSON and clear map filters. Do not substitute guessed coordinates. |
-| Empty map background | Check that src/india.json is included in the deployed build and that the map container has visible dimensions. |
-| Lost demo records | Check the browser profile, origin, storage permissions and private browsing settings. |
-| Port 5173 already in use | Reuse the running outer dev server or check the URL Vite printed. |
-| Oxlint reports a native binding error | Read the inner exception. Windows Application Control can block the unsigned native module even when installed. Use an approved development environment for that check. |
-| Browser refresh returns 404 | Configure the production host to serve the SPA fallback for client routes. |
+This is a local demonstration. Route estimates depend on input quality and AI recommendations require review. Future work includes automated servlet integration tests, deployment hardening and additional independently reviewed freight geometry.
 
 ## Freight planning and railway GIS
 
@@ -184,13 +131,3 @@ The preprocessor chooses the closest retained node within 3 km for each terminal
 `src/utils/estimate.js` accepts a user simulation. Enter either kilometres × tonnes × ₹ per tonne-km or container count × ₹ per container. Add base, handling, loading/unloading and other charges once per leg. Enter the applicable rate for the chosen cargo and container type. The application supplies no official tariff or category multiplier. The same inputs apply to each eligible leg. Time is kilometres divided by positive operational km/h plus handling, stoppage, loading, unloading and interchange hours per leg. Departure uses Indian local time (+05:30), arrival uses Asia/Kolkata. Blank required fields block a simulation. Missing API estimates remain unavailable.
 
 `src/algorithms/search.js` implements priority-queue Dijkstra and A* with a lower bound derived from eligible edge weights per straight-line kilometre. A zero bound is safe when coordinates are missing. `planner.js` excludes inactive links, wrong modes and unknown required costs. Balanced scoring uses the share of each nonnegative preference times the edge metric divided by its network maximum, summed over all legs. Zero maxima use divisor one. The worker uses Yen on the service graph and spatial exclusion searches on the track graph. It displays up to three candidates. The current two services have different destinations. Comparison shows them on request and withholds cross-gateway savings. Session history keeps the eight latest successful searches in memory and clears on reload.
-
-### Java and PostgreSQL
-
-Open `C:\Users\vinee\Downloads\Adavance JAVA Project\RouteMindAI-Workspace\routemindai-backend` (repo: https://github.com/VineetVortex/routemindai-backend) as an existing Maven WAR in Eclipse. Use Java release 21 and Tomcat 10.1 with the existing context. Configure the password environment variable read by DBConnection in the server launch settings. Start the existing PostgreSQL service and use the existing routemindai database. For a fresh environment restore the project owner’s schema and data first. The incremental migration does not initialize the base tables. From the backend root run `mvn test` and publish through Eclipse when approved. The existing DatabaseTest is a standalone main method. Maven can compile it while discovering zero test methods.
-
-The base schema checked through read-only JDBC metadata uses public.ports (port_id, port_name, port_code, port_type, city, state, country, latitude, longitude) and public.routes (route_id, source_port_id, destination_port_id, transport_mode, distance_km, estimated_hours, estimated_cost_inr, is_active). Verify actual column types and constraints in pgAdmin before migration.
-
-Backend file `src/main/resources/db/migration/V001__reviewed_network.sql` is an optional one-time standard PostgreSQL transaction. It adds route_geometry keyed by route ID with GeoJSON, optional stop information, endpoints, mode and provenance, and port_coordinate_sources keyed by port ID with coordinate snapshots and provenance. Review it against the live keys before running it via pgAdmin. It has not been applied. No PostGIS dependency, automatic migration or seed data is included.
-
-The new NetworkServlet source provides GET /api/network after publication. The intended JSON object has geometry and locations arrays. The former includes routeId, endpoint codes, transportMode, geometry, geometrySource, geometryVerified, updatedAt and optional stops. The latter includes portId, portCode, latitude, longitude, coordinateSource and updatedAt. Database errors return HTTP 503. The installed Tomcat currently returns 404 for this new path. Startup uses the three deployed endpoints. Shipment and inventory endpoints are requested separately on user action. Before enabling reviewed geometry, publish the servlet, verify the migrated response and merge matching reviewed fields in the Java routes and ports responses or frontend service. Never import computed OSM data as verified freight geometry. No new endpoints are needed for local calculations.

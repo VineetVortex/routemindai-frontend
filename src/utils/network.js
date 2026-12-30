@@ -10,9 +10,9 @@ export const drawable = r => hasPoint(r.sourceLatitude, r.sourceLongitude) && ha
 export const linePoints = r => r.geometry ? (r.geometry.type==='LineString'?r.geometry.coordinates:r.geometry.coordinates.flat()).map(([x,y])=>[y,x]) : [[r.sourceLatitude, r.sourceLongitude], [r.destinationLatitude, r.destinationLongitude]]
 export const coordinates = p => mapped(p) ? p.latitude.toFixed(6) + ', ' + p.longitude.toFixed(6) : 'Location pending'
 export const distance = r => r.distanceKm == null ? 'Not available' : Number(r.distanceKm).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' km'
-export const duration = r => r.estimatedHours == null ? 'Not estimated' : Number(r.estimatedHours).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' h'
+export const duration = r => r.estimatedHours == null ? 'Not available' : Number(r.estimatedHours).toLocaleString('en-IN', { maximumFractionDigits: 2 }) + ' h'
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 })
-export const money = amount => amount == null || !Number.isFinite(Number(amount)) ? 'Not estimated' : rupees.format(Number(amount))
+export const money = amount => amount == null || !Number.isFinite(Number(amount)) ? 'Not available' : rupees.format(Number(amount))
 export const timestamp = date => date ? date.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' IST' : 'No successful refresh'
 export const healthy = h => h?.status === 'HEALTHY' && h.backend === 'UP' && h.database === 'CONNECTED'
 

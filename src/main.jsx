@@ -6,14 +6,15 @@ import 'leaflet/dist/leaflet.css'
 import './index.css'
 import './planning.css'
 import ErrorBoundary from './components/common/ErrorBoundary'
-import AppProvider from './context/AppProvider'
+import Access from './Access'
 import App from './App'
+import './industrial.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
       <BrowserRouter>
-        <AppProvider><App /></AppProvider>
+        <Access><App /></Access>
       </BrowserRouter>
     </ErrorBoundary>
   </StrictMode>,

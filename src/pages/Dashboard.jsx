@@ -1,14 +1,16 @@
+import ActivityFeed from '../components/common/ActivityFeed'
+import Operations from '../components/charts/Operations'
 import { Link } from 'react-router-dom'
 import {
-  Activity, ArrowRight, ChevronRight, CircleAlert, Clock3, Database, Download, MapPin,
-  PieChart, Route, Server, TrainFront, Warehouse,
+  ArrowRight, ChevronRight, CircleAlert, Download, MapPin,
+  PieChart, Route, TrainFront, Warehouse,
 } from 'lucide-react'
 import { useApp } from '../context/useApp'
-import { distribution, healthy, label, mapped, modeName, timestamp, unique } from '../utils/network'
+import { distribution, label, mapped, modeName, timestamp, unique } from '../utils/network'
 import { exportCSV } from '../utils/exportCSV'
-import { Badge, DataTable, Heading, Panel, Resource } from '../components/common/UI'
+import { DataTable, Heading, Panel, Resource } from '../components/common/UI'
 import { Active, Mode } from '../components/common/NetworkDetails'
-import LogisticsMap from '../components/map/LogisticsMap'
+import Dispatch from '../components/Dispatch'
 import { Distribution } from '../components/charts/Distribution'
 
 function Stat({ icon: Icon, name, value, hint, tone, to, loading }) {
@@ -30,31 +32,34 @@ export default function Dashboard() {
   const modes = unique(routes.map(r => r.transportMode))
   const states = unique(ports.map(p => p.state))
   const stats = [
-    ['Total Logistics Hubs', requests.ports.data?.length, states.length + ' region' + (states.length === 1 ? '' : 's'), Warehouse, 'blue', '/ports'],
+    ['Operational ports', requests.ports.data && ports.every(p=>typeof p.isOperational==='boolean')?ports.filter(p=>p.isOperational).length:null, states.length+' regions', Warehouse, 'blue', '/ports'],
     ['Active Routes', requests.routes.data && active.length, 'of ' + routes.length + ' routes', Route, 'green', '/routes?active=1'],
     ['Mapped Locations', requests.ports.data && locations, ports.length ? Math.round(locations * 100 / ports.length) + '% mapped' : 'No hubs', MapPin, 'purple', '/map'],
     ['Transport Modes', requests.routes.data && modes.length, modes.length > 2 ? 'Modes in use' : modes.map(label).join(' & '), TrainFront, 'cyan', '/analytics'],
-    ['System Health', health && label(health.status), '', Activity, healthy(health) ? 'green' : 'amber', '/settings'],
+
   ]
-  return <>
-    <Heading title="Supply Chain Overview" subtitle="Monitor logistics infrastructure, transportation routes and operational risks across your network.">
+  return <div className="overview">
+    <Heading title="Dashboard" subtitle="Shipment tracking and network operations">
       <Link className="btn primary" to="/route-planner">Plan route <ArrowRight/></Link><button className="btn" disabled={!requests.ports.data || !requests.routes.data || !health || loading}
-        onClick={() => exportCSV('overview', stats.map(([metric, value]) => ({ metric, value, refreshed: refreshed?.toISOString() })))}>
+        onClick={() => exportCSV('overview', [...stats, ['System Health', health && label(health.status)]].map(([metric, value]) => ({ metric, value, refreshed: refreshed?.toISOString() })))}>
         <Download />Export report
       </button>
     </Heading>
+    <Dispatch />
+    <Operations />
+    <ActivityFeed />
     <div className="stats">
       {stats.map(([name, value, hint, icon, tone, to]) => <Stat key={name} {...{ name, value, hint, icon, tone, to, loading }} />)}
     </div>
     <div className="summary-strip panel">
-      <Link to="/ports">Connected ports <b>{requests.ports.data&&requests.routes.data?ports.filter(p=>routes.some(r=>[r.sourceCode,r.destinationCode].includes(p.portCode))).length:'—'}</b></Link>
+      <Link to="/ports">Total hubs {requests.ports.data?.length??'—'} · Connected ports <b>{requests.ports.data&&requests.routes.data?ports.filter(p=>routes.some(r=>[r.sourceCode,r.destinationCode].includes(p.portCode))).length:'—'}</b></Link>
       <Link to="/routes">Railway routes <b>{requests.routes.data?routes.filter(r=>r.transportMode==='RAIL').length:'—'}</b></Link>
       <Link to="/map">Verified geometry <b>{requests.routes.data?routes.filter(r=>r.geometryVerified&&r.geometry).length:'—'}</b></Link>
       <Link to="/settings">Backend <b>{health?.backend||'—'}</b></Link>
       <Link to="/settings">Database <b>{health?.database||'—'}</b></Link>
     </div>
     <div className="dashboard-grid">
-      <LogisticsMap />
+
       <Panel title="Network Summary" icon={PieChart} className="summary">
         <div className="summary-body">
           <h3>Port type distribution</h3>
@@ -78,14 +83,7 @@ export default function Dashboard() {
           ]} />
         </Resource>
       </Panel>
-      <Panel title="System Status" icon={Activity}>
-        <div className="status-list">
-          {[[Server, 'Java backend', health?.backend, 'UP'], [Database, 'Database', health?.database, 'CONNECTED']].map(([Icon, name, value, ok]) =>
-            <div key={name}><Icon size={16} />{name}<Badge tone={value === ok ? 'green' : 'amber'}><i className="dot" />{label(value)}</Badge></div>)}
-          <div><Clock3 size={16} />Last refresh<small>{timestamp(refreshed)}</small></div>
-        </div>
-      </Panel>
     </div>
     <Panel className="mt-5" title="Recent searches" action={<Link className="text-link" to="/route-planner">Open planner →</Link>}><div className="pad stack">{history.length?history.map(h=><Link className="text-link" key={h.id} to={"/route-planner?search="+h.id}>{h.a.from} → {h.a.to} · {timestamp(h.time)}</Link>):<p>No searches this session.</p>}</div></Panel>
-  </>
+  </div>
 }

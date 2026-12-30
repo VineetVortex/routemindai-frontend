@@ -1,7 +1,7 @@
 import { connected, routeName } from './network.js'
 
 export const categories = [
-  'Severe rainfall', 'Cyclone', 'Flood', 'Port congestion', 'Railway disruption', 'Road closure',
+  'Severe weather','Customs delay','Severe rainfall', 'Cyclone', 'Flood', 'Port congestion', 'Railway disruption', 'Road closure',
   'Transportation delay', 'Inventory shortage', 'Route availability',
 ]
 

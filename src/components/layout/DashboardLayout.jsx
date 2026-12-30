@@ -1,3 +1,5 @@
+import {stamp} from '../../context/operations'
+import {Bot,LogOut} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
@@ -17,15 +19,21 @@ const groups = [
     ['/ports', 'Ports', Warehouse], ['/routes', 'Routes', Route],
   ]],
   ['Operations', [['/shipments', 'Shipments', Package], ['/inventory', 'Inventory', Boxes]]],
-  ['Intelligence', [
-    ['/risk', 'Risk Intelligence', ShieldAlert], ['/recommendations', 'AI Recommendations', Sparkles],
+  ['Intelligence', [['/command','AI Intelligence Center',Bot],
+    ['/risk', 'Risk Intelligence', ShieldAlert], ['/recommendations', 'Recommendations', Sparkles],
     ['/analytics', 'Analytics', ChartNoAxesCombined],
   ]],
   ['', [['/demo','Presentation',Network],['/settings', 'Settings', Settings]]],
 ]
 const links = groups.flatMap(([, items]) => items)
 
+function Clock(){
+ const [time,setTime]=useState(()=>new Date())
+ useEffect(()=>{const timer=setInterval(()=>setTime(new Date()),30000);return ()=>clearInterval(timer)},[])
+ return <time dateTime={time.toISOString()}>{time.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})} IST · {time.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'})}</time>
+}
 function Sidebar({ close }) {
+ const {ops}=useApp()
   return <div className="side-content">
     <Link to="/" className="brand" onClick={close} aria-label="RouteMindAI overview">
       <img src="/favicon.svg" alt="" width="37" height="37" />
@@ -39,6 +47,7 @@ function Sidebar({ close }) {
         </NavLink>)}
       </div>)}
     </nav>
+    <button className="rail-exit" onClick={ops.logout} title="Logout" aria-label="Logout"><LogOut size={19}/><span>Logout</span></button>
   </div>
 }
 
@@ -64,12 +73,14 @@ export default function DashboardLayout() {
   const { prefs, update, storageError, requests, loading, health, ports, refresh, refreshed } = useApp()
   const [modal, setModal] = useState('')
   const close = () => setModal('')
-  const title = links.find(([path]) => path === pathname)?.[1] || 'Page unavailable'
+  const title = pathname.startsWith('/track/') ? 'Shipment tracking' : links.find(([path]) => path === pathname.replace(/^\/local\//, '/'))?.[1] || 'Page unavailable'
+  const {ops}=useApp()
+  const unread=ops.notices.filter(n=>!ops.seen.includes(n.id))
   const pending = ports.filter(p => !mapped(p))
   const errors = Object.entries(requests).filter(([,r]) => r.error)
   const dark = prefs.theme === 'dark'
   const status = !health ? requests.health.loading ? 'Checking' : 'Offline' : healthy(health) ? 'Connected' : 'Degraded'
-  const initials = prefs.profile.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()
+  const initials = (ops.profile.username||prefs.profile).split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()
 
   useEffect(() => {
     document.title = title + ' | RouteMindAI'
@@ -97,16 +108,18 @@ export default function DashboardLayout() {
         <button className="global-search" aria-label="Global search" onClick={() => setModal('search')}>
           <Search size={16} /><span>Search workspace...</span><kbd>Ctrl K</kbd>
         </button>
+        <Clock/>
         <button className="connection" aria-label={'System status · ' + status} title={status} onClick={() => setModal('status')}>
-          <Badge tone={healthy(health) ? 'green' : 'amber'}><i className="dot" /><span>{status}</span></Badge>
+          <Badge tone={healthy(health) ? 'green' : 'amber'}><i className="dot" />{status !== 'Connected' && <span>{status}</span>}</Badge>
         </button>
-        <IconButton icon={RefreshCw} label="Refresh data" className={loading ? 'spin' : ''} disabled={loading} onClick={refresh} />
+        <IconButton icon={RefreshCw} label="Refresh data" className={loading ? 'spin' : ''} disabled={loading} onClick={()=>{refresh();ops.reload()}} />
         <IconButton icon={dark ? Sun : Moon} label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => update({ theme: dark ? 'light' : 'dark' })} />
         <div className="bell">
           <IconButton icon={Bell} label="Notifications" onClick={() => setModal('alerts')} />
+          {unread.length>0&&<sup>{unread.length}</sup>}
           {(pending.length > 0 || errors.length > 0 || (health && !healthy(health))) && <i />}
         </div>
-        <button className="profile" title={prefs.profile + ' · Demo profile'} aria-label="Profile menu" onClick={() => setModal('profile')}>
+        <button className="profile" title={ops.profile.username} aria-label="Profile menu" onClick={() => setModal('profile')}>
           <span className="avatar">{initials}</span><ChevronDown size={15} />
         </button>
       </header>
@@ -123,9 +136,20 @@ export default function DashboardLayout() {
     </div>
     {modal === 'nav' && <Modal variant="mobile-drawer" title="Navigation" close={close}><Sidebar close={close} /></Modal>}
     {modal === 'search' && <GlobalSearch close={close} />}
-    {modal === 'profile' && <Modal title="Local demo profile" close={close} variant="compact">
-      <h2><span className="avatar">{initials}</span>{prefs.profile}</h2>
-      <p>Demo identity only. Authentication is pending.</p>
+    {modal === 'profile' && <Modal title="Profile" close={close} variant="compact">
+      <h2><span className="avatar">{initials}</span>{ops.profile.username||prefs.profile}</h2>
+      <p>{ops.profile.role||'Unavailable'}</p>{ops.profile.username?<button className="btn" onClick={ops.logout}>Logout</button>:<Link className="text-link" to="/" onClick={close}>Operations access</Link>}
+      {ops.profile.role !== 'CUSTOMER' && (
+          <button
+            className="btn"
+            onClick={() => {
+              sessionStorage.setItem('dataset', ops.demo ? 'ops' : 'demo')
+              location.assign(location.pathname)
+            }}
+          >
+            Switch to {ops.demo ? 'operations' : 'demo dataset'}
+          </button>
+        )}
       <Link to="/settings" className="btn" onClick={close}><Settings />Profile settings</Link>
     </Modal>}
     {modal === 'status' && <Modal title="Connection status" close={close} variant="compact">
@@ -133,12 +157,14 @@ export default function DashboardLayout() {
       {Object.entries(requests).map(([name, result]) => <div key={name}>/api/{name} · {result.error || timestamp(result.updated)}</div>)}
       <button className="btn" onClick={refresh} disabled={loading}><RefreshCw />Refresh data</button>
     </Modal>}
-    {modal === 'alerts' && <Modal title="Notifications" close={close} variant="compact">
+    {modal === 'alerts' && <Modal title="Notifications" close={close} variant="compact inbox">
+      <button className="btn" disabled={!unread.length} onClick={()=>ops.read(unread.map(n=>n.id))}>Mark all as read ({unread.length})</button>
+      {ops.notices.map(n=><div key={n.id} className="stack"><div className="actions"><Badge tone={n.severity==='Warning'?'amber':'blue'}>{n.severity||'Info'}</Badge><small>{stamp(n.date)}</small></div><Link className="text-link" to={n.to} onClick={()=>{ops.read([n.id]);close()}}>{n.text}</Link>{!ops.seen.includes(n.id)&&<button className="btn" onClick={()=>ops.read([n.id])}>Mark as read</button>}</div>)}
       {errors.length > 0 && <p>Failed to load {errors.map(([key]) => key).join(', ')}.</p>}
       {health && !healthy(health) && <p>System health requires attention.</p>}
       {pending.length > 0 && <><h2><Network />Locations pending</h2><p>{pending.map(p => p.portName).join(', ')}</p>
         <Link className="btn" to="/ports?pending=1" onClick={close}><ClipboardList />Review ports</Link></>}
-      {!errors.length && !pending.length && healthy(health) && <p>No current alerts.</p>}
+      {!ops.notices.length && !errors.length && !pending.length && healthy(health) && <p>No current alerts.</p>}
       {loading && <p>Checking services…</p>}
     </Modal>}
   </div>

@@ -133,7 +133,7 @@ export function RouteFacts({ r, scenario }) {
       <Details
         entries={[
           ['Terminals', r.sourceCode + ' → ' + r.destinationCode],
-          ['Distance', km(r.km)],
+          ['Reported distance',r.distanceKm==null?'Not available':km(r.distanceKm)],['Planning distance', km(r.km)],['Risk score',r.riskScore??'Not available'],
           ['Method', method[r.distanceSource]],
           ['Duration', duration(r)],
           ['Cost', money(r.estimatedCostINR)],

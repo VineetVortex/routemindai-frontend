@@ -1,7 +1,9 @@
+> Historical project notes. For current deployment, verification and API behavior see [README](README.md), [test report](FINAL_TEST_REPORT.md) and [API contract](API_DOCUMENTATION.md). Earlier status and endpoint observations may differ.
+
 # RouteMindAI — Backend Integration & Environment Status
 
 **Audit Date:** `2026-12-27`  
-**Frontend Root:** `C:\Users\vinee\routemindai-frontend`  
+**Frontend Root:** `.`
 **Backend Root:** `C:\Development\RouteMindAI-Workspace\routemindai-backend`  
 **Database Safety:** Live PostgreSQL database was **not** modified. No backend Java/SQL files were altered during this audit.
 
@@ -71,10 +73,10 @@ No fatal compilation or happy-path contract bug was found; Maven had already com
 | Tool | In `PATH`? | Detected Path(s) | Version / Notes |
 | --- | --- | --- | --- |
 | **Java (`java` / `javac`)** | Yes (`C:\Program Files\Common Files\Oracle\Java\javapath\`) | `C:\Program Files\Java\jdk-25.0.5.1\bin\javac.exe` <br> `C:\Program Files\Java\jdk-27.0.1.1\bin\javac.exe` | **`javac 25.0.5.1`** and **`javac 27.0.1.1`** verified. (`pom.xml` targets `<maven.compiler.release>21</maven.compiler.release>`.) |
-| **Maven (`mvn`)** | **No** (`NOT IN PATH`) | Not found in `C:\Program Files`, `C:\Development`, or root `C:\`. Eclipse JEE (`C:\Users\vinee\Downloads\eclipse-jee-2026-12-R-win32-x86_64`) bundles m2e internally, and `C:\Users\vinee\.m2\repository` is already populated. | Could not run `mvn test` / `mvn compile` from shell due to missing standalone `mvn` in `PATH` and sandbox access limits on `eclipse-jee-*`. |
-| **Tomcat** | No | `C:\Users\vinee\Downloads\apache-tomcat-10.1.63-windows-x64` <br> `C:\Users\vinee\Downloads\Tomcat` <br> Server config: `C:\Development\RouteMindAI-Workspace\Servers\Tomcat v10.1 Server at localhost-config` | **Apache Tomcat 10.1.63** present (matches Jakarta Servlet API `6.0.0` in `pom.xml`). Sandbox returned `Access is denied` when listing inside `Downloads\apache-tomcat-*`. |
+| **Maven (`mvn`)** | **No** (`NOT IN PATH`) | Not found in `C:\Program Files`, `C:\Development`, or root `C:\`. Eclipse JEE (`%USERPROFILE%\Downloads\eclipse-jee-2026-12-R-win32-x86_64`) bundles m2e internally, and `%USERPROFILE%\.m2\repository` is already populated. | Could not run `mvn test` / `mvn compile` from shell due to missing standalone `mvn` in `PATH` and sandbox access limits on `eclipse-jee-*`. |
+| **Tomcat** | No | `%USERPROFILE%\Downloads\apache-tomcat-10.1.63-windows-x64` <br> `%USERPROFILE%\Downloads\Tomcat` <br> Server config: `C:\Development\RouteMindAI-Workspace\Servers\Tomcat v10.1 Server at localhost-config` | **Apache Tomcat 10.1.63** present (matches Jakarta Servlet API `6.0.0` in `pom.xml`). Sandbox returned `Access is denied` when listing inside `Downloads\apache-tomcat-*`. |
 | **PostgreSQL (`psql`)** | **No** (`NOT IN PATH`) | `C:\Program Files\PostgreSQL\19\bin\psql.exe` (also `pg_ctl.exe`, `pg_isready.exe`) | **`psql (PostgreSQL) 19.0`** verified. Windows service status could not be queried from sandbox (`Cannot open Service Control Manager`). |
-| **Local Maven Repository (`.m2`)** | N/A | `C:\Users\vinee\.m2\repository` | Contains required JARs matching `pom.xml`: <br>• `jakarta.servlet-api-6.0.0.jar` <br>• `gson-2.13.2.jar` <br>• `postgresql-42.7.8.jar` (plus `42.7.14`) |
+| **Local Maven Repository (`.m2`)** | N/A | `%USERPROFILE%\.m2\repository` | Contains required JARs matching `pom.xml`: <br>• `jakarta.servlet-api-6.0.0.jar` <br>• `gson-2.13.2.jar` <br>• `postgresql-42.7.8.jar` (plus `42.7.14`) |
 
 ### Backend Build Artifacts Observed (`target/`)
 

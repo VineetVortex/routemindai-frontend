@@ -1,7 +1,9 @@
+> Historical project notes. For current deployment, verification and API behavior see [README](README.md), [test report](FINAL_TEST_REPORT.md) and [API contract](API_DOCUMENTATION.md). Earlier status and endpoint observations may differ.
+
 # RouteMindAI — Data Verification & Real Coverage Report
 
 **Audit Date:** `2026-12-27`  
-**Frontend Root:** `C:\Users\vinee\routemindai-frontend`  
+**Frontend Root:** `.`
 **Backend Root:** `C:\Development\RouteMindAI-Workspace\routemindai-backend`  
 **Database Safety:** Read-only audit. **No SQL migrations or updates were executed against the live PostgreSQL database.**
 

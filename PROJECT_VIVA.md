@@ -1,5 +1,16 @@
 # RouteMindAI viva questions
 
+**What is real in this demonstration?** Inventory, reservations, shipment status and event history are committed records. The path is computed on mapped rail infrastructure. Prices, timing, disruption and marker movement are classroom simulations.
+
+**How does approval work?** The simulator pauses playback and searches from the next railway node. It preserves the completed prefix, estimates the entire revised distance and presents the comparison. Confirmation updates the stored path and ETA with a version check and a new event. A terminal closure can leave no path.
+
+**Why can two clicks never credit one shipment twice?** The server locks the versioned row and rejects a closed shipment. The movement ledger also has a uniqueness constraint per shipment and movement reason. The database transaction covers the event and stock trigger.
+
+**Is this machine learning?** The planner runs A* or Dijkstra. The recommendation panel compares the candidate paths for the same endpoints. Each selected metric is normalized over the candidates, then multiplied by its percentage weight. A tied criterion adds no preference. Junction exposure is a configurable decision criterion, not an observed probability. Missing required data prevents ranking.
+
+**How is access limited?** A servlet filter checks role, session and CSRF tokens. Customer reads also apply an ownership predicate in SQL. This classroom installation is in local mode until the first account is provisioned.
+
+
 **Why separate Java and React?** React controls user interaction and maps. Java validates requests and talks to PostgreSQL. Browser code receives JSON and never needs database credentials.
 
 **Why use a transaction?** A shipment update and its event must succeed together. A rollback prevents an event history that disagrees with the record.

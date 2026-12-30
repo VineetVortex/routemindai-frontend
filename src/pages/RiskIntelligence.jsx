@@ -1,3 +1,5 @@
+import { severity, levels } from '../utils/severity'
+import { refCode } from '../context/operations'
 import Exercise from './Exercise'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -10,7 +12,8 @@ import { Badge, Empty, Heading, Panel, Resource, Select } from '../components/co
 const initial = { kind: 'Port', target: '', category: '', severity: '3', delay: '', cost: '' }
 
 export default function RiskIntelligence() {
-  const { ports, routes, scenario, setScenario } = useApp()
+  const [level, filter] = useState('')
+  const { ops, ports, routes, scenario, setScenario } = useApp()
   const [params, setParams] = useSearchParams()
   const routeId = params.get('route')
   const [draft, setDraft] = useState(
@@ -45,6 +48,42 @@ export default function RiskIntelligence() {
         badge={<Badge tone="amber">Simulation — User-provided scenario</Badge>}
         subtitle="Model the impact of a disruption. Weather and operational events are entered manually."
       />
+      <Panel
+        title="Shipment risk"
+        action={<Select label="All severities" options={levels} value={level} onChange={filter} />}
+      >
+        <div className="pad stack">
+          <small>Backend scores · High 70–100 · Medium 40–69 · Low below 40</small>
+          {ops.jobs
+            .filter((s) => !level || severity(s) === level)
+            .map((s) => (
+              <div key={s.id}>
+                <Link className="text-link" to={'/track/' + s.id}>
+                  {refCode(s)} · {severity(s)} · {s.riskScore ?? 'Not available'}
+                </Link>
+                <p>
+                  Factors ·{' '}
+                  {Array.isArray(s.riskFactors) && s.riskFactors.length
+                    ? s.riskFactors.join(' · ')
+                    : 'Not available'}
+                </p>
+                <p>Mitigation · {s.mitigation || 'Not available'}</p>
+                {Array.isArray(s.riskHistory) &&
+                  s.riskHistory.map((h) => (
+                    <p key={h.timestamp}>
+                      {h.timestamp} · {h.score} · {h.note}
+                    </p>
+                  ))}
+                <Link className="btn small" to={'/command?shipment=' + s.id}>
+                  Analyze shipment
+                </Link>
+              </div>
+            ))}
+          {!ops.jobs.some((s) => !level || severity(s) === level) && (
+            <p>{ops.ready ? 'No matching shipments.' : 'Shipment risk unavailable.'}</p>
+          )}
+        </div>
+      </Panel>
       <Resource names={['ports', 'routes']}>
         <Exercise />
         <div className="two-col">
@@ -170,8 +209,8 @@ export default function RiskIntelligence() {
       <Panel title="How the score works" className="mt-5">
         <div className="pad stack">
           <p>
-            Round the sum of 12 points per severity level, 0.5 per hour of delay (up to 25) and 1 per
-            ₹10,000 extra cost (up to 15). Blank cost adds zero. The maximum is 100.
+            Round the sum of 12 points per severity level, 0.5 per hour of delay (up to 25) and 1 per ₹10,000
+            extra cost (up to 15). Blank cost adds zero. The maximum is 100.
           </p>
           <div className="actions">
             <Badge tone="green">Low 0–24</Badge>
@@ -180,9 +219,9 @@ export default function RiskIntelligence() {
             <Badge tone="red">Critical 75–100</Badge>
           </div>
           <p>
-            These illustrative weights apply equally to every category. A port scenario affects every
-            incident route. A route scenario affects only that link. The score measures assumed impact. It
-            does not estimate likelihood.
+            These illustrative weights apply equally to every category. A port scenario affects every incident
+            route. A route scenario affects only that link. The score measures assumed impact. It does not
+            estimate likelihood.
           </p>
         </div>
       </Panel>

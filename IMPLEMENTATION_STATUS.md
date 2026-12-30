@@ -1,48 +1,51 @@
-# RouteMindAI iteration two · 27 December 2026
+> Historical project notes. For current deployment, verification and API behavior see [README](README.md), [test report](FINAL_TEST_REPORT.md) and [API contract](API_DOCUMENTATION.md). Earlier status and endpoint observations may differ.
 
-## What changed
+# RouteMindAI — Implementation Status (28 December 2026)
 
-The active root is C:\Users\vinee\routemindai-frontend. The nested starter was left alone. Java sources are in C:\Development\RouteMindAI-Workspace\routemindai-backend. The audit reproduced five hubs, three mapped points, two active rail links, no verified delivery geometry, missing route prices and durations, and a healthy database. The original map used labelled raster tiles, planning searched service records, and shipment storage was browser-only.
+Active roots:
+- **Frontend:** `.` (GitHub: https://github.com/VineetVortex/routemindai-frontend)
+- **Backend:** `../routemindai-backend` (GitHub: https://github.com/VineetVortex/routemindai-backend)
+- **External backend `.gitignore`:** `%USERPROFILE%\routemindai-backend-gitignore-v1\.gitignore` (wired via `core.excludesFile`)
 
-### Frontend source and generated data
+Note: Changes from this integration pass are **not** automatically pushed to GitHub.
 
-| Area | Files written or regenerated |
-|---|---|
-| Routing and application state | src/App.jsx, src/context/AppProvider.jsx, src/services/api.js, src/components/layout/DashboardLayout.jsx |
-| Mapping | src/components/map/English.jsx, region.js, LogisticsMap.jsx, RailView.jsx, Layers.jsx, src/components/common/NetworkDetails.jsx, src/planning.css |
-| Data | scripts/basemap.py, scripts/rail.mjs, src/india.json, src/rail.json, src/demo-ports.json, src/demo-routes.json, public/graph.json, public/tracks.geojson, public/freight.geojson |
-| Planning | src/algorithms/search.js, planner.js, rail.js, worker.js, src/utils/estimate.js, src/pages/Planner.jsx, src/pages/Compare.jsx |
-| Operations | src/pages/Ports.jsx, src/components/common/HubReview.jsx, src/pages/DemoPage.jsx, ShipmentDesk.jsx, Exercise.jsx, RiskIntelligence.jsx, Recommendations.jsx |
-| Tests | tests/planning.test.js, tests/rail.test.js |
-| Documentation | README.md, DATABASE_SETUP.md, API_DOCUMENTATION.md, DATA_SOURCES.md, ALGORITHM_EXPLANATION.md, DEMO_GUIDE.md, PROJECT_VIVA.md, KNOWN_LIMITATIONS.md, IMPLEMENTATION_STATUS.md, docs/screenshots/*.png |
+## Module Status Table
 
-### Java project
+| Phase / Feature | Status | Backing Store / Architecture | Notes |
+|---|---|---|---|
+| Health, Ports & Routes API | **Complete** | PostgreSQL 19 + Jakarta Servlets (`HealthServlet`, `PortServlet`, `RouteServlet`) | Live verified (`5` ports, `2` active rail routes, `database: CONNECTED`). |
+| Database Migrations (`V002`–`V005`) | **Applied & Verified** | PostgreSQL 19 | `V001` (reviewed geometry tables) intentionally unapplied until surveyed alignments exist. |
+| Shipment Management (`/shipments`) | **Complete** | PostgreSQL (`ShipmentServlet` + `V002` + `V004`) | UUID + `RMAI-` / `DEMO-` refs, validated lifecycle transitions, `version` optimistic locking, `request_id` idempotency, edit planned details, event history, CSV/print reports, `?demo=true` isolation. Fixed `40P01` lock-upgrade deadlock on concurrent reservations. |
+| Route Planner → Create Shipment | **Complete** | `Planner.jsx` → `ShipmentDesk.jsx` | Prefills endpoints, route, algorithm, cargo/container details, distance, cost, duration, departure, ETA, and full `plan` JSON snapshot (preserving simulation provenance). |
+| Inventory & Atomic Stock Ledger (`/inventory`) | **Complete** | PostgreSQL (`InventoryServlet` + `V003` + `V004` triggers) | Separate `stock` (available) & `reserved` quantities, `t`/`units`, low-stock threshold, `stock_movements` history, atomic `FOR UPDATE` reservation/dispatch/delivery/cancel triggers preventing negative stock and double credits. |
+| Browser Demo Fallback (`/local/*`) | **Complete (Separate)** | Browser `localStorage` (`DemoPage.jsx`) | Kept strictly separate from PostgreSQL operational and `?demo=true` records. |
+| Tracking Simulation (`/track/:shipmentId`) | **Complete** | React Leaflet + `playback.js` + `Track.jsx` | Animated marker following accumulated great-circle polyline distance (not straight-line). Controls: Start/Pause/Resume/Restart, `1x`/`10x`/`100x`/Presentation (60 s). Permanent `Simulation · No GPS` badge. Fixed string/numeric ID normalization in `intersects()` and junction-only red highlight. |
+| Shipment-Aware Risk Intelligence & Rerouting | **Complete** | `Track.jsx`, `Exercise.jsx`, `worker.js`, `rail.js`, `outcome.js` | Supports all 6 disruption types; identifies affected active shipments; computes detour from next graph node when in transit; explicit user confirmation required to approve rerouting (version-checked + event logged). |
+| Rule-Based Recommendation Engine | **Complete** | `services/rank.js` + `components/common/Ranking.jsx` | Supports Cheapest, Fastest, Shortest distance, Lowest risk (junction exposure), and Balanced (normalized criteria, default `40/30/20/10`, strict weight sum = 100 and missing-metric rejection). No fabricated ML confidence scores. |
+| Database-Driven Analytics & Dashboard | **Complete** | `Dashboard.jsx` + `Analytics.jsx` + `components/charts/Operations.jsx` | Live PostgreSQL metrics & Recharts (status, daily IST trend, cargo, warehouse stock, charges breakdown, route usage, delivery vs ETA, latest disruption impact) with Today / 7d / 30d / Custom IST date filters. Simulations kept separate from DB counts. |
+| Notification Bell | **Complete** | `DashboardLayout.jsx` + `context/operations.js` | Driven by real shipment events, low-stock items, and session simulation alerts. Unread count, mark read, mark all read (persisted per viewer in `localStorage` `ops.read.v2`), deep links, no fake unread counts. |
+| Reports (CSV & Print/PDF) | **Complete** | `components/common/Reports.jsx` + `utils/exportCSV.js` + `ImpactReport.jsx` | Formula-injection-safe CSV (prefixes leading `=`, `+`, `@`, `-` with `'`), IST timestamps, INR formatting, `RouteMindAI` branding, report ID, provenance & limitations. Covers Shipment, Cost, Route comparison, Disruption impact, Inventory, and Analytics summary. |
+| Auth & Roles (`V005` + `AccessFilter`) | **Implemented (Local Mode)** | `AccessFilter.java`, `SessionServlet.java`, `Accounts.java` | PBKDF2-HMAC-SHA256 (600,000 iterations, random 16-byte salt), `HttpSession`, CSRF token header, loopback check, role matrix (`ADMIN`, `LOGISTICS_MANAGER`, `WAREHOUSE_MANAGER`, `CUSTOMER` SQL ownership predicate). Stays in `LOCAL` mode until first account is provisioned via `Accounts` CLI so classroom demo runs without login friction. |
+| Guided 12-Step Presentation (`/demo`) | **Complete** | `Exercise.jsx`, `RailView.jsx`, `ImpactReport.jsx` | Explicit `idle`/`validating`/`running`/`success`/`no_path`/`error` state machine, Retry + Reset Simulation, offline fallback snapshot, regression scenario verified (`1123.16 km` → `1187.66 km`, `₹49,926.36` → `₹52,506.31`). |
+| Real Data Coverage | **Documented (Unchanged)** | `DATA_VERIFICATION_REPORT.md` | `INTKD6`, `INMUN1`, `INNSA1` mapped; `INPPG6` (CWC, road-only) & `INDEL4` (DIAL) remain unmapped pending gate/siding survey. Computed OSM geometry remains labeled unverified. |
+| Preflight & Demo Seed | **Complete** | `scripts/preflight.ps1`, `scripts/operations-api.mjs` | 10/10 preflight checks passing; idempotent `?demo=true` seed & QA check scripts verified (no hardcoded passwords). |
 
-- src/main/java/com/routemindai/servlet/ShipmentServlet.java
-- src/main/java/com/routemindai/servlet/InventoryServlet.java
-- src/main/resources/db/migration/V002__shipments.sql
-- src/main/resources/db/migration/V003__inventory.sql
+## Fixes Applied in This Pass
 
-These are additive. No live schema or stored records were changed. See [database setup](DATABASE_SETUP.md) before using the persistent controls. V001 is separate. No new frontend package, Java library or paid provider is required at runtime.
+1. **`ShipmentServlet.java` — Fixed intermittent PostgreSQL `40P01` lock-upgrade deadlock:**
+   - Concurrent `POST /api/shipments` requests referencing the same `item_id` previously acquired FK `FOR KEY SHARE` during `INSERT` and then upgraded to `FOR UPDATE` inside trigger `move_cargo()`, causing PostgreSQL deadlock (`40P01` → unmapped `503`).
+   - Fix: acquire `SELECT 1 FROM public.inventory_items WHERE id=? FOR UPDATE` **before** `INSERT INTO public.shipments`, and map SQLStates `40P01`/`40001` → `409 Conflict`.
+   - Compiled with `javac --release 21` and deployed to Eclipse WTP Tomcat `WEB-INF/classes`. Verified with `operations-api.mjs check` + 10/10 concurrent stress rounds (0 failures).
+2. **`src/algorithms/playback.js` — Node ID normalization:**
+   - Normalized node IDs to strings in `intersects(nodes, closed)` so JSON-serialized/mixed string & numeric IDs cannot miss affected segments or junctions.
+   - Added regression assertions in `tests/operations.test.js`.
+3. **`src/pages/Track.jsx` — Junction highlight rendering:**
+   - Sliced red highlight polyline using `result.closed.length` so junction disruptions (`kind === 1`) highlight only the junction marker rather than drawing a red adjacent segment.
 
-## Validation record
+## Known Remaining Limits (Honest Scope)
 
-| Check | Observed result |
-|---|---|
-| npm.cmd run lint | Passed without diagnostics |
-| npm.cmd test | 17 passed, zero failed |
-| npm.cmd run build | Passed. Main chunk about 697 kB, about 259 kB gzipped. Vite size warning |
-| Maven test | BUILD SUCCESS with JDK 25 compiling the Java project. Surefire ran zero test methods. Maven emitted an Unsafe deprecation warning |
-| Isolated database | Both SQL transactions ran twice on temporary PostgreSQL 19. The compiled servlets ran on loopback Tomcat 10.1 using a test-only DBConnection pointing to the temporary database |
-| Shipment HTTP | Invalid cargo weight 400, unavailable route 409, create 201, delay 200, stale write 409, delivery 200, single record and three events 200. A browser retained the record after reload and reconnect |
-| Inventory HTTP | Negative stock 400, create 201, duplicate 409, update 200, stale update 409 and persisted quantity read back. Browser loaded stored stock |
-| Search | A* and Dijkstra agreed on baseline and selected detour. Mundra results were 1123.16, 1187.50 and 1187.66 km. Closing 12749995446 to 12749995151 yielded 1187.66 km. Terminal closure returned no path. Reset restored the baseline |
-| Chrome production preview | All sidebar destinations loaded. Both route deep links, missing ID, popup, freight overlay, map fullscreen, sidebar, theme, planner, CSV, comparison, guided demo, replay, reset, terminal closure, wait penalty, simulated health outage, empty data and offline snapshot were exercised. Final test runs captured no application errors. Shipment and stock requests in these tests were routed to isolated Tomcats |
-| Responsive layout | Checked endpoint labels against map and screen bounds at 1366×768, 1440×900, 1920×1080, 820×850 and 390×850 for both deep links. Verified the mobile resize fix in a separate run. Hub review search and CSV passed |
-| Existing service | After stopping the isolated servers, localhost:5173/api/health still returned HEALTHY, UP and CONNECTED |
-
-## Screenshots
-
-[Dark map](docs/screenshots/newmap.png) · [Light map](docs/screenshots/dayMap.png) · [Mobile Mundra](docs/screenshots/mundraMobile.png) · [Mobile JNPT](docs/screenshots/railMobile.png) · [Planner](docs/screenshots/plan.png) · [Comparison](docs/screenshots/comparison.png) · [Presentation report](docs/screenshots/exercise.png)
-
-See [demonstration workflow](DEMO_GUIDE.md), [source review](DATA_SOURCES.md) and [scope and untested areas](KNOWN_LIMITATIONS.md).
+- `V001` reviewed geometry tables are not applied; dashboard `Verified geometry` remains `0` intentionally until operator-verified alignments are surveyed.
+- `INPPG6` and `INDEL4` remain `null` pending exact facility gate/siding survey.
+- `AccessFilter` runs in `LOCAL` mode (loopback-only) until an initial admin is created via `Accounts` CLI; HTTPS, cookie flags, login throttling, and CORS are needed before any public deployment.
+- Live Playwright browser E2E (`scripts/operations-check.cjs`, `scripts/demo-regression.cjs`) was **not** executed in this session because `playwright-core` is not installed locally (and no extra dependencies were added).
+- `mvn` is not on `PATH`; Java compilation was verified directly with `javac --release 21` against the local `.m2` JARs.

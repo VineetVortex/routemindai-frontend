@@ -1,0 +1,188 @@
+﻿.startup,
+.access {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #081426;
+  color: #b4c5dd;
+  gap: 18px;
+}
+.startup {
+  animation: depart 0.25s 1.8s both;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  font-size: 24px;
+  letter-spacing: -1px;
+  font-weight: 750;
+  color: var(--text);
+}
+.identity img {
+  margin-right: 12px;
+}
+.identity span {
+  color: #23bdac;
+}
+.startup .identity {
+  color: white;
+}
+.startup svg {
+  width: min(80vw, 300px);
+  stroke: #28cabb;
+  fill: #082a38;
+  stroke-width: 3;
+}
+.startup path {
+  fill: none;
+  stroke-dasharray: 9 6;
+  animation: moveRoute 1s linear infinite;
+}
+@keyframes moveRoute {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+@keyframes depart {
+  to {
+    opacity: 0;
+  }
+}
+.access form {
+  width: min(100%, 425px);
+  color: var(--text);
+  padding: clamp(20px, 5vw, 38px);
+  gap: 18px;
+  animation: arrive 0.25s ease-out;
+  border-top: 3px solid #25c4b6;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.access h1 {
+  font-size: 20px;
+}
+.access input,
+.access .primary {
+  width: 100%;
+  height: 44px;
+}
+.access label {
+  display: grid;
+  gap: 6px;
+}
+.secret {
+  position: relative;
+}
+.secret input {
+  padding-right: 44px;
+}
+.secret button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+.access .primary {
+  background: #08796f;
+  color: white;
+  border-color: #11988a;
+}
+.access .primary:hover {
+  background: #08665e;
+}
+.kpi-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  gap: 10px;
+}
+.kpi-list > div {
+  background: var(--surface);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.kpi-list strong {
+  display: block;
+  font-size: 16px;
+  color: var(--text);
+}
+.map-panel .map-select {
+  flex-wrap: wrap;
+  height: auto;
+  gap: 8px;
+}
+.map-panel .map-select select {
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 150px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .startup,
+  .startup path,
+  .access form {
+    animation: none;
+  }
+}
+
+dialog.inbox {
+  position: fixed;
+  inset: 64px 12px auto auto;
+  margin: 0;
+  max-height: 80dvh;
+}
+textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--text);
+}
+.bubble {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 12px;
+}
+.bubble:nth-child(odd) {
+  margin-left: 8%;
+  border-left: 3px solid var(--cyan);
+}
+.answer {
+  overflow-wrap: anywhere;
+}
+.answer pre {
+  overflow: auto;
+}
+.answer ul,
+.answer ol {
+  list-style: revert;
+  padding-left: 22px;
+}
+.answer > * + * {
+  margin-top: 10px;
+}
+
+/* Dashboard */
+.overview .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.overview > .agent-grid { margin-block: var(--gap); }
+@keyframes dashboardEnter {
+  from { opacity: 0; translate: 0 9px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overview :is(.stat, .kpi-list > div, .agent-grid > .panel) {
+    animation: dashboardEnter .38s ease-out var(--delay, 0ms) backwards;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .overview :is(.stat, .kpi-list > div):is(:hover,:focus-visible) { transform: translateY(-3px); }
+}
+@media (max-width: 1120px) {
+  .overview .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

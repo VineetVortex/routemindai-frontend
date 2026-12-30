@@ -34,6 +34,10 @@ test('real network, alternative, closure, reset and simulation', () => {
   assert.equal(best.km, find('Dijkstra')[0].km)
   const closed = [12749995446, 12749995151]
   const detour = find('A*', { closed })[0]
+  assert.equal(best.cost.toFixed(2),'49926.36')
+  assert.equal(detour.cost.toFixed(2),'52506.31')
+  assert.equal((detour.cost-best.cost).toFixed(2),'2579.95')
+  assert.equal((detour.km-best.km).toFixed(2),'64.50')
   assert.equal(detour.km.toFixed(2), '1187.66')
   assert.equal(detour.km, find('Dijkstra', { closed })[0].km)
   assert.deepEqual(find('A*', { terminal: true }), [])

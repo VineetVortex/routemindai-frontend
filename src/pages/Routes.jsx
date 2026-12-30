@@ -1,6 +1,5 @@
 import {Link} from 'react-router-dom'
 import {km} from '../utils/distance'
-import {method} from '../utils/geometry'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Download, GitCompareArrows } from 'lucide-react'
@@ -36,12 +35,13 @@ export default function RoutesPage() {
     { header: 'Source', sort: r => r.sourcePort, render: r => terminal(r, 'source') },
     { header: 'Destination', sort: r => r.destinationPort, render: r => terminal(r, 'destination') },
     { header: 'Mode', sort: r => r.transportMode, render: r => <Mode route={r} /> },
-    { header: 'Distance', sort: r => r.km, render: r=><>{km(r.km)}<small>{method[r.distanceSource]}</small></> },
-    { header: 'Time', sort: r => r.estimatedHours, render: duration },
+    { header: 'Distance', sort:r=>r.distanceKm,render:r=>r.distanceKm==null?'Not available':km(r.distanceKm) },
+    {header:'Risk score',sort:r=>r.riskScore}, { header: 'Time', sort: r => r.estimatedHours, render: duration },
     { header: 'Cost', sort: r => r.estimatedCostINR, render: r => money(r.estimatedCostINR) },
     { header: 'Status', sort: r => r.isActive, render: r => <Active route={r} /> },
   ]
   return <>
+    {routes.some(r=>r.recommended===true)&&<Panel title="Recommended routes">{routes.filter(r=>r.recommended===true).map(r=><Link key={r.routeId} className="btn" to={'/map?route='+r.routeId}>{routeName(r)}</Link>)}</Panel>}
     <Heading title="Routes" subtitle="Active status reflects the database flag. Confirm current operating conditions with the carrier.">
       <button className="btn" disabled={chosen.length < 2} onClick={() => setCompare(true)}><GitCompareArrows />Compare ({chosen.length})</button>
       <button className="btn primary" onClick={() => exportCSV('routes', filtered.map(({geometry,track,...r})=>({...r,geometrySource:track?'OSM':geometry?.type})))} disabled={!filtered.length}><Download />Export CSV</button>
@@ -59,7 +59,7 @@ export default function RoutesPage() {
         <DataTable rows={filtered} empty={routes.length ? 'No matching routes' : 'No routes recorded'} rowKey="routeId" columns={[
           { header: 'Select', render: r => <input type="checkbox" aria-label={'Compare route ' + r.routeId} checked={checked.includes(r.routeId)}
             onChange={e => setChecked(e.target.checked ? [...checked, r.routeId] : checked.filter(id => id !== r.routeId))} /> },
-          ...columns, { header: 'Map', render: r => <MapLink route={r} /> },
+          ...columns, {header:"Risk review",render:r=><Link className="text-link" to={"/command?route="+r.routeId}>Analyze Risk with AI</Link>}, { header: 'Map', render: r => <MapLink route={r} /> },
         ]} />
       </Panel>
       {selected && <RouteDetails route={selected} close={() => select(null)} />}

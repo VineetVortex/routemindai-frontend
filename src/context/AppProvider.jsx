@@ -1,8 +1,9 @@
+import {useOperations} from './operations'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readResource, requestError } from '../services/api'
 import { AppContext } from './useApp'
 
-const defaults = { theme: 'dark', collapsed: false, profile: 'Vineet Kumar' }
+const defaults = { theme: 'dark', collapsed: true, profile: 'Operator' }
 function preferences() {
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem('routemind.preferences')) }
@@ -14,12 +15,12 @@ function preferences() {
 const resources = ['health', 'ports', 'routes']
 const initial = Object.fromEntries(resources.map(name => [name, { loading: true }]))
 
-export default function AppProvider({ children }) {
+export default function AppProvider({ children, user, logout }) {
   const [prefs, setPrefs] = useState(preferences)
   const [storageError, setStorageError] = useState(false)
   const [requests, setRequests] = useState(initial)
   const [history, setHistory] = useState([])
-  const [shipmentAccess,setShipmentAccess]=useState(false)
+
   const [impact,setImpact]=useState(null)
   const [scenario, setScenario] = useState(null)
   const current = useRef(null)
@@ -68,8 +69,10 @@ export default function AppProvider({ children }) {
     }
   }
 
-  const value = {
-    shipmentAccess,setShipmentAccess,impact,setImpact,prefs, update, storageError, history, setHistory,
+  const ops=useOperations(user,logout)
+  const [ai,setAi]=useState({})
+  const value = {ops,ai,setAi,
+    impact,setImpact,prefs, update, storageError, history, setHistory,
     requests, refresh, refreshed, scenario, setScenario,
     loading: resources.some(key => requests[key].loading),
     health: requests.health.data, ports: requests.ports.data || [], routes: requests.routes.data || [],

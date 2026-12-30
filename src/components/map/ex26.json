@@ -1,0 +1,426 @@
+{
+  "hubs": [
+    {
+      "id": "DEL",
+      "code": "Z9EXDEL",
+      "name": "Delhi",
+      "state": "Delhi",
+      "lat": 28.671939,
+      "lng": 77.228058,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "BOM",
+      "code": "Z9EXBOM",
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.068408,
+      "lng": 72.875839,
+      "warehouse": true,
+      "sea": true
+    },
+    {
+      "id": "MAA",
+      "code": "Z9EXMAA",
+      "name": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.091934,
+      "lng": 80.278053,
+      "warehouse": true,
+      "sea": true
+    },
+    {
+      "id": "BLR",
+      "code": "Z9EXBLR",
+      "name": "Bengaluru",
+      "state": "Karnataka",
+      "lat": 12.971941,
+      "lng": 77.558064,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "HYD",
+      "code": "Z9EXHYD",
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.401929,
+      "lng": 78.478008,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "AMD",
+      "code": "Z9EXAMD",
+      "name": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.031999,
+      "lng": 72.578058,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "NGP",
+      "code": "Z9EXNGP",
+      "name": "Nagpur",
+      "state": "Maharashtra",
+      "lat": 21.171906,
+      "lng": 79.088048,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "CCU",
+      "code": "Z9EXCCU",
+      "name": "Kolkata",
+      "state": "West Bengal",
+      "lat": 22.569579,
+      "lng": 88.369126,
+      "warehouse": true,
+      "sea": true
+    },
+    {
+      "id": "PNQ",
+      "code": "Z9EXPNQ",
+      "name": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.516394,
+      "lng": 73.851892,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "LKO",
+      "code": "Z9EXLKO",
+      "name": "Lucknow",
+      "state": "Uttar Pradesh",
+      "lat": 26.856985,
+      "lng": 80.913053,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "JAI",
+      "code": "Z9EXJAI",
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "lat": 26.923079,
+      "lng": 75.808042,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "STV",
+      "code": "Z9EXSTV",
+      "name": "Surat",
+      "state": "Gujarat",
+      "lat": 21.20193,
+      "lng": 72.838094,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "PAT",
+      "code": "Z9EXPAT",
+      "name": "Patna",
+      "state": "Bihar",
+      "lat": 25.626905,
+      "lng": 85.128093,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "GAU",
+      "code": "Z9EXGAU",
+      "name": "Guwahati",
+      "state": "Assam",
+      "lat": 26.161963,
+      "lng": 91.768049,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "IDR",
+      "code": "Z9EXIDR",
+      "name": "Indore",
+      "state": "Madhya Pradesh",
+      "lat": 22.717005,
+      "lng": 75.863077,
+      "warehouse": true,
+      "sea": false
+    },
+    {
+      "id": "MUN",
+      "code": "Z9EXMUN",
+      "name": "Mundra",
+      "state": "Gujarat",
+      "lat": 22.73,
+      "lng": 69.705,
+      "warehouse": false,
+      "sea": true
+    },
+    {
+      "id": "KNP",
+      "code": "Z9EXKNP",
+      "name": "Kanpur",
+      "state": "Uttar Pradesh",
+      "lat": 26.461945,
+      "lng": 80.31805,
+      "warehouse": false,
+      "sea": false
+    },
+    {
+      "id": "COK",
+      "code": "Z9EXCOK",
+      "name": "Kochi",
+      "state": "Kerala",
+      "lat": 10.016953,
+      "lng": 76.22197,
+      "warehouse": false,
+      "sea": true
+    },
+    {
+      "id": "VTZ",
+      "code": "Z9EXVTZ",
+      "name": "Visakhapatnam",
+      "state": "Andhra Pradesh",
+      "lat": 17.682903,
+      "lng": 83.219848,
+      "warehouse": false,
+      "sea": true
+    },
+    {
+      "id": "LDH",
+      "code": "Z9EXLDH",
+      "name": "Ludhiana",
+      "state": "Punjab",
+      "lat": 30.929708,
+      "lng": 75.870312,
+      "warehouse": false,
+      "sea": false
+    },
+    {
+      "id": "RPR",
+      "code": "Z9EXRPR",
+      "name": "Raipur",
+      "state": "Chhattisgarh",
+      "lat": 21.23694,
+      "lng": 81.633061,
+      "warehouse": false,
+      "sea": false
+    }
+  ],
+  "edges": [
+    {
+      "a": "DEL",
+      "b": "JAI",
+      "mode": "ROAD",
+      "hours": 12,
+      "cost": 17700
+    },
+    {
+      "a": "JAI",
+      "b": "AMD",
+      "mode": "RAIL",
+      "hours": 34,
+      "cost": 29800
+    },
+    {
+      "a": "AMD",
+      "b": "MUN",
+      "mode": "ROAD",
+      "hours": 14,
+      "cost": 21100
+    },
+    {
+      "a": "DEL",
+      "b": "KNP",
+      "mode": "RAIL",
+      "hours": 28,
+      "cost": 24400
+    },
+    {
+      "a": "KNP",
+      "b": "PAT",
+      "mode": "ROAD",
+      "hours": 21,
+      "cost": 32700
+    },
+    {
+      "a": "PAT",
+      "b": "CCU",
+      "mode": "RAIL",
+      "hours": 31,
+      "cost": 27300
+    },
+    {
+      "a": "DEL",
+      "b": "NGP",
+      "mode": "RAIL",
+      "hours": 46,
+      "cost": 41100
+    },
+    {
+      "a": "NGP",
+      "b": "HYD",
+      "mode": "ROAD",
+      "hours": 18,
+      "cost": 28800
+    },
+    {
+      "a": "HYD",
+      "b": "MAA",
+      "mode": "RAIL",
+      "hours": 33,
+      "cost": 28900
+    },
+    {
+      "a": "BOM",
+      "b": "PNQ",
+      "mode": "ROAD",
+      "hours": 8,
+      "cost": 10600
+    },
+    {
+      "a": "PNQ",
+      "b": "BLR",
+      "mode": "ROAD",
+      "hours": 29,
+      "cost": 47300
+    },
+    {
+      "a": "AMD",
+      "b": "STV",
+      "mode": "RAIL",
+      "hours": 21,
+      "cost": 17600
+    },
+    {
+      "a": "STV",
+      "b": "BOM",
+      "mode": "ROAD",
+      "hours": 12,
+      "cost": 17600
+    },
+    {
+      "a": "MAA",
+      "b": "BLR",
+      "mode": "ROAD",
+      "hours": 14,
+      "cost": 21100
+    },
+    {
+      "a": "BLR",
+      "b": "COK",
+      "mode": "RAIL",
+      "hours": 27,
+      "cost": 23200
+    },
+    {
+      "a": "CCU",
+      "b": "GAU",
+      "mode": "RAIL",
+      "hours": 33,
+      "cost": 29300
+    },
+    {
+      "a": "HYD",
+      "b": "BLR",
+      "mode": "ROAD",
+      "hours": 21,
+      "cost": 33500
+    },
+    {
+      "a": "MUN",
+      "b": "BOM",
+      "mode": "SEA",
+      "hours": 59,
+      "cost": 34500
+    },
+    {
+      "a": "BOM",
+      "b": "COK",
+      "mode": "SEA",
+      "hours": 93,
+      "cost": 47400
+    },
+    {
+      "a": "MAA",
+      "b": "VTZ",
+      "mode": "SEA",
+      "hours": 64,
+      "cost": 36300
+    },
+    {
+      "a": "VTZ",
+      "b": "CCU",
+      "mode": "SEA",
+      "hours": 74,
+      "cost": 40200
+    },
+    {
+      "a": "LDH",
+      "b": "DEL",
+      "mode": "ROAD",
+      "hours": 14,
+      "cost": 20400
+    },
+    {
+      "a": "DEL",
+      "b": "LKO",
+      "mode": "ROAD",
+      "hours": 18,
+      "cost": 28300
+    },
+    {
+      "a": "IDR",
+      "b": "NGP",
+      "mode": "ROAD",
+      "hours": 17,
+      "cost": 25800
+    },
+    {
+      "a": "NGP",
+      "b": "RPR",
+      "mode": "RAIL",
+      "hours": 23,
+      "cost": 19800
+    },
+    {
+      "a": "LKO",
+      "b": "PAT",
+      "mode": "ROAD",
+      "hours": 19,
+      "cost": 29900
+    },
+    {
+      "a": "GAU",
+      "b": "PAT",
+      "mode": "RAIL",
+      "hours": 39,
+      "cost": 34300
+    },
+    {
+      "a": "JAI",
+      "b": "IDR",
+      "mode": "ROAD",
+      "hours": 20,
+      "cost": 31400
+    },
+    {
+      "a": "COK",
+      "b": "MAA",
+      "mode": "SEA",
+      "hours": 61,
+      "cost": 58300
+    },
+    {
+      "a": "RPR",
+      "b": "CCU",
+      "mode": "RAIL",
+      "hours": 40,
+      "cost": 35900
+    }
+  ]
+}

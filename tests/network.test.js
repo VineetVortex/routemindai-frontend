@@ -20,12 +20,12 @@ test('missing and invalid locations cannot become map markers or links', () => {
 })
 
 test('cost, time and distance preserve actual zero values', () => {
-  assert.equal(money(null), 'Not estimated')
+  assert.equal(money(null), 'Not available')
   assert.equal(money(0), '₹0')
   assert.equal(money(123456), '₹1,23,456')
   assert.equal(distance({ distanceKm: null }), 'Not available')
   assert.equal(distance({ distanceKm: 0 }), '0 km')
-  assert.equal(duration({ estimatedHours: null }), 'Not estimated')
+  assert.equal(duration({ estimatedHours: null }), 'Not available')
   assert.equal(duration({ estimatedHours: 0 }), '0 h')
 })
 
