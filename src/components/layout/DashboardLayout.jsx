@@ -139,17 +139,6 @@ export default function DashboardLayout() {
     {modal === 'profile' && <Modal title="Profile" close={close} variant="compact">
       <h2><span className="avatar">{initials}</span>{ops.profile.username||prefs.profile}</h2>
       <p>{ops.profile.role||'Unavailable'}</p>{ops.profile.username?<button className="btn" onClick={ops.logout}>Logout</button>:<Link className="text-link" to="/" onClick={close}>Operations access</Link>}
-      {ops.profile.role !== 'CUSTOMER' && (
-          <button
-            className="btn"
-            onClick={() => {
-              sessionStorage.setItem('dataset', ops.demo ? 'ops' : 'demo')
-              location.assign(location.pathname)
-            }}
-          >
-            Switch to {ops.demo ? 'operations' : 'demo dataset'}
-          </button>
-        )}
       <Link to="/settings" className="btn" onClick={close}><Settings />Profile settings</Link>
     </Modal>}
     {modal === 'status' && <Modal title="Connection status" close={close} variant="compact">

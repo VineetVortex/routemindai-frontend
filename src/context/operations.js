@@ -5,13 +5,6 @@ export const refCode = (s) => (s.demo ? 'DEMO-' : 'RMAI-') + String(s.id).padSta
 export const stamp = (v) =>
   v ? new Date(v).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST' : 'Unavailable'
 export function useOperations(profile, logout) {
-  const [dataset] = useState(() => {
-    try {
-      return sessionStorage.getItem('dataset') === 'demo'
-    } catch {
-      return false
-    }
-  })
   const [data, set] = useState({ stock: [], jobs: [] }),
     [error, warn] = useState(''),
     [busy, wait] = useState(false)
@@ -26,7 +19,7 @@ export function useOperations(profile, logout) {
   const reads = useRef(null)
   const seq = useRef(0),
     lock = useRef(false)
-  const demo = dataset && profile.role !== 'CUSTOMER'
+  const demo = profile.role !== 'CUSTOMER'
   const suffix = demo ? '?demo=true' : ''
   const reload = useCallback(async () => {
     reads.current?.abort()

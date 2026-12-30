@@ -2,6 +2,8 @@
 
 **AI-Powered Multi-Agent Supply Chain Risk Navigator**
 
+[Railway and Vercel demo deployment](DEPLOYMENT.md)
+
 [React workspace](https://github.com/VineetVortex/routemindai-frontend) · [Java service](https://github.com/VineetVortex/routemindai-backend) · [HTTP contract](https://github.com/VineetVortex/routemindai-frontend/blob/main/API_DOCUMENTATION.md)
 
 A delayed shipment can change which route is feasible and how much stock a warehouse can promise. RouteMindAI brings the transport network, shipment events and inventory movements into one local workspace. Dispatchers can compare alternatives, simulate disruptions and review risks before making a decision.
@@ -44,7 +46,7 @@ Open [localhost:5173](http://localhost:5173). The default Axios base is `/api`. 
 
 ## Demonstration
 
-- Provision an administrator before first use and sign in. The UI blocks account-free LOCAL mode. Check the dashboard, select demo data and compare shipment status with available and reserved stock by warehouse.
+- Provision an administrator before first use and sign in. The UI blocks account-free LOCAL mode. The workspace opens demo data automatically. Check the dashboard and compare shipment status with available and reserved stock by warehouse.
 - Open the network map, filter services and compare routes in the planner. Play or pause a simulated journey. Movement is illustrative, **not live GPS**. Synthetic inactive services may be hidden by active-only filters.
 - Review analytics, rankings and reports. In the Intelligence Center, inspect the context before asking Copilot a question. Only send data approved for external processing.
 
