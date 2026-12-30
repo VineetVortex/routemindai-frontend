@@ -5,6 +5,7 @@ import { CheckCircle2, CircleAlert, Copy, Network, Sparkles } from 'lucide-react
 import { Heading, Panel } from '../components/common/UI'
 import { useApp } from '../context/useApp'
 import { requestError } from '../services/api'
+import { alternative, analysisError, freeRouter, pickModel } from '../utils/aiModels'
 import { contextFor } from '../utils/aiContext'
 import { discover, analyze } from '../services/intelligence'
 import { refCode, stamp } from '../context/operations'
@@ -228,7 +229,7 @@ function Results({ result, models }) {
             </summary>
             <div className="pad">
               <small>{a.model}</small>
-              {a.ok ? <Answer text={a.analysis} /> : <p>Agent did not return a usable analysis.</p>}
+              {a.ok ? <Answer text={a.analysis} /> : <p>{analysisError(a.errorCode)}</p>}
             </div>
           </details>
         ))}
@@ -265,11 +266,15 @@ export default function Intelligence() {
   const [failure, fail] = useState('')
   const [result, show] = useState(null)
   const controller = useRef(null)
-  const models = ai.catalog?.models || []
+  const models = (ai.catalog?.models || []).filter((m) => mode === 'quick' || m.id !== freeRouter)
   const filtered = models.filter((m) =>
     [m.name, m.id, m.provider].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
   )
-  const model = filtered.find((m) => m.id === ai.model) || filtered[0]
+  const model = pickModel(filtered, ai.model)
+  const [failed, setFailed] = useState(null)
+  const fallback = error && mode === 'quick' && failed?.model === model?.id
+    ? alternative(models, model?.id, failed?.code)
+    : null
   const shipment = ops.jobs.find((s) => String(s.id) === id)
   const invalid = (!!id && !shipment) || legs.some((k) => !routes.some((r) => String(r.routeId) === k))
   const context = contextFor(ops, routes, id, legs)
@@ -301,7 +306,7 @@ export default function Intelligence() {
     }
   }, [ai.catalog, refresh, setAi])
   useEffect(() => () => controller.current?.abort(), [])
-  async function send(e) {
+  async function send(e, selected = model) {
     e.preventDefault()
     const message = draft.trim()
     if (controller.current || !message || !model || invalid || loading || failure) return
@@ -327,17 +332,18 @@ export default function Intelligence() {
     const c = new AbortController()
     const started = performance.now()
     controller.current = c
+    setFailed(null)
     wait(true)
     warn('')
     show(null)
     try {
-      const res = await analyze({ mode, data, model: model.id }, ops.profile.csrf, c.signal)
+      const res = await analyze({ mode, data, model: selected.id }, ops.profile.csrf, c.signal)
       if (c.signal.aborted) return
       const entry = {
         time: Date.now(),
         mode,
         status: res.status,
-        model: model.id,
+        model: selected.id,
         ms: res.totalResponseTimeMs,
       }
       setAi((old) => ({
@@ -348,7 +354,9 @@ export default function Intelligence() {
       if (!chat) show(res)
       const answer = res.agents.find((a) => a.ok)
       if (res.status === 'ERROR' || !answer) {
-        warn('No usable analysis returned. The model or provider may be unavailable.')
+        const code = res.agents[0]?.errorCode || 'UNAVAILABLE'
+        setFailed({ model: selected.id, code })
+        warn(analysisError(code))
         return
       }
       if (chat) {
@@ -366,7 +374,7 @@ export default function Intelligence() {
           time: Date.now(),
           mode,
           status: 'ERROR',
-          model: model.id,
+          model: selected.id,
           ms: Math.round(performance.now() - started),
         }
         setAi((old) => ({
@@ -506,6 +514,7 @@ export default function Intelligence() {
       >
         <form className="pad stack" onSubmit={send}>
           <fieldset disabled={busy}> {modelSelect}</fieldset>
+          {model?.id === freeRouter && <small>OpenRouter will choose a free model for this request.</small>}
           {!chat && (
             <div className="grid grid-cols-3 gap-2" role="group" aria-label="Analysis mode">
               {modes.map(([key, label]) => (
@@ -591,6 +600,15 @@ export default function Intelligence() {
           </details>
 
           <small>Exclude credentials, personal information and confidential details.</small>
+          {fallback && !busy && (
+            <button type="button" className="btn" disabled={!draft.trim() || invalid || loading || !!failure}
+              onClick={(e) => {
+                choose(fallback.id)
+                send(e, fallback)
+              }}>
+              Retry with {fallback.name || fallback.id}
+            </button>
+          )}
           {error && (
             <p role="alert" className="amber">
               {error}

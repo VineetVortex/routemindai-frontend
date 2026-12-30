@@ -8,6 +8,7 @@ export function results(data) {
           model: a.model,
           agent: typeof a.agent === 'string' ? a.agent : 'Agent',
           status: a.status,
+          errorCode: typeof a.errorCode === 'string' ? a.errorCode : undefined,
           analysis: typeof a.analysis === 'string' ? a.analysis : '',
           responseTimeMs: a.responseTimeMs,
           ok: a.status === 'SUCCESS' && typeof a.analysis === 'string' && !!a.analysis.trim(),

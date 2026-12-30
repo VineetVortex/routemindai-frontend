@@ -69,7 +69,7 @@ Shipments store plan snapshots and versioned events. V004 adds stock reservation
 
 ## Intelligence workflow
 
-The model registry caches nonempty discovery results for ten minutes and filters IDs ending in `:free`. Quick, Multi-Agent and Deep request up to 1, 5 and 14 agents respectively, subject to availability. Roles cover route planning, inventory, delivery performance and supply chain risk. Java schedules work with CompletableFuture and a shared semaphore limits simultaneous agent calls to three. Partial responses retain successful analyses. Model discovery does not establish that inference will succeed.
+The model registry caches nonempty discovery results for ten minutes and accepts individual IDs ending in `:free` plus the free-only router `openrouter/free`. Quick and Copilot prefer the router when available unless you choose another model. On failure you can explicitly retry with another free option. HTTP 429 indicates a rate limit. Multi-Agent and Deep use individual models. Quick, Multi-Agent and Deep request up to 1, 5 and 14 agents respectively, subject to availability. Roles cover route planning, inventory, delivery performance and supply chain risk. Java schedules work with CompletableFuture and a shared semaphore limits simultaneous agent calls to three. Partial responses retain successful analyses. Model discovery does not establish that inference will succeed.
 
 ## Verification and limits
 
