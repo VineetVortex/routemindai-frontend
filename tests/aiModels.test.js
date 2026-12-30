@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alternative, analysisError, pickModel } from '../src/utils/aiModels.js'
+import { analysisError, pickModel } from '../src/utils/aiModels.js'
 import { results } from '../src/utils/aiContext.js'
 
 const first = { id: 'prime-intellect/intellect-4:free' }
@@ -11,12 +11,20 @@ test('explicit selection wins and default exists in the catalog', () => {
   assert.equal(pickModel([first]), first)
   assert.equal(pickModel([]), undefined)
 })
-test('rate limit survives normalization and offers a different free model', () => {
-  const result = results({ status: 'ERROR', agents: [{ model: first.id, status: 'ERROR', errorCode: 'RATE_LIMITED' }] })
-  const code = result.agents[0].errorCode
-  assert.match(analysisError(code), /429/)
-  assert.equal(alternative([first, second], first.id, code), second)
-  assert.equal(alternative([first, { id: 'paid' }], first.id, code), undefined)
-  assert.equal(alternative([first, second], first.id, 'INVALID_KEY'), undefined)
+test('automatic switching keeps the successful model and attempt order', () => {
+  const attemptedModels = [first.id, second.id]
+  const result = results({ status: 'SUCCESS', agents: [
+    { model: second.id, status: 'SUCCESS', attemptedModels, analysis: 'Review the delay.' },
+  ] })
+  assert.deepEqual(result.agents[0].attemptedModels, attemptedModels)
+  assert.equal(result.agents[0].model, second.id)
+  assert.equal(result.successfulAgents, 1)
+})
+test('provider errors stay distinct and private', () => {
+  for (const [errorCode, pattern] of [['RATE_LIMITED', /429/], ['MODEL_NOT_FOUND', /404/]]) {
+    const result = results({ status: 'ERROR', agents: [{ model: first.id, status: 'ERROR', errorCode }] })
+    assert.match(analysisError(result.agents[0].errorCode), pattern)
+    assert.deepEqual(result.agents[0].attemptedModels, [first.id])
+  }
   assert.doesNotMatch(analysisError('private'), /private/)
 })

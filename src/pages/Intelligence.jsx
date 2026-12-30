@@ -5,7 +5,7 @@ import { CheckCircle2, CircleAlert, Copy, Network, Sparkles } from 'lucide-react
 import { Heading, Panel } from '../components/common/UI'
 import { useApp } from '../context/useApp'
 import { requestError } from '../services/api'
-import { alternative, analysisError, freeRouter, pickModel } from '../utils/aiModels'
+import { analysisError, freeRouter, pickModel } from '../utils/aiModels'
 import { contextFor } from '../utils/aiContext'
 import { discover, analyze } from '../services/intelligence'
 import { refCode, stamp } from '../context/operations'
@@ -186,7 +186,7 @@ function Overview({ count }) {
         <div
           className="panel flex flex-col gap-3 p-3 sm:p-5"
           key={label}
-          title={label === 'Multi-agent' ? 'Maximum models per multi-agent request' : label}
+          title={label === 'Multi-agent' ? 'Maximum agents per multi-agent request' : label}
         >
           <strong className="text-2xl sm:text-3xl" style={{ color: 'var(--link)' }}>
             {value}
@@ -228,7 +228,7 @@ function Results({ result, models }) {
               </small>
             </summary>
             <div className="pad">
-              <small>{a.model}</small>
+              <small>{a.attemptedModels.length > 1 ? 'Tried ' + a.attemptedModels.join(' then ') : a.model}</small>
               {a.ok ? <Answer text={a.analysis} /> : <p>{analysisError(a.errorCode)}</p>}
             </div>
           </details>
@@ -271,10 +271,6 @@ export default function Intelligence() {
     [m.name, m.id, m.provider].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
   )
   const model = pickModel(filtered, ai.model)
-  const [failed, setFailed] = useState(null)
-  const fallback = error && mode === 'quick' && failed?.model === model?.id
-    ? alternative(models, model?.id, failed?.code)
-    : null
   const shipment = ops.jobs.find((s) => String(s.id) === id)
   const invalid = (!!id && !shipment) || legs.some((k) => !routes.some((r) => String(r.routeId) === k))
   const context = contextFor(ops, routes, id, legs)
@@ -306,14 +302,14 @@ export default function Intelligence() {
     }
   }, [ai.catalog, refresh, setAi])
   useEffect(() => () => controller.current?.abort(), [])
-  async function send(e, selected = model) {
+  async function send(e) {
     e.preventDefault()
     const message = draft.trim()
     if (controller.current || !message || !model || invalid || loading || failure) return
     if (
       mode === 'deep' &&
       !window.confirm(
-        'Deep analysis uses up to 14 models. It may take longer and consume more API quota. Continue?',
+        'Deep analysis uses up to 14 agents plus up to three fallback requests. It may take longer and consume more API quota. Continue?',
       )
     )
       return
@@ -332,18 +328,18 @@ export default function Intelligence() {
     const c = new AbortController()
     const started = performance.now()
     controller.current = c
-    setFailed(null)
     wait(true)
     warn('')
     show(null)
     try {
-      const res = await analyze({ mode, data, model: selected.id }, ops.profile.csrf, c.signal)
+      const res = await analyze({ mode, data, model: model.id }, ops.profile.csrf, c.signal)
       if (c.signal.aborted) return
+      const answer = res.agents.find((a) => a.ok)
       const entry = {
         time: Date.now(),
         mode,
         status: res.status,
-        model: selected.id,
+        model: answer?.model || model.id,
         ms: res.totalResponseTimeMs,
       }
       setAi((old) => ({
@@ -352,18 +348,18 @@ export default function Intelligence() {
         runs: [entry, ...(old.runs || [])].slice(0, 30),
       }))
       if (!chat) show(res)
-      const answer = res.agents.find((a) => a.ok)
       if (res.status === 'ERROR' || !answer) {
         const code = res.agents[0]?.errorCode || 'UNAVAILABLE'
-        setFailed({ model: selected.id, code })
-        warn(analysisError(code))
+        const attempts = res.agents[0]?.attemptedModels || []
+        warn((mode === 'quick' && attempts.length > 1 ? 'Tried ' + attempts.length + ' free models. ' : '') + analysisError(code))
         return
       }
+      if (mode === 'quick' && answer.model !== model.id) choose(answer.model)
       if (chat) {
         saveMessages([
           ...messages,
           { role: 'You', text: message },
-          { role: 'Copilot', text: answer.analysis, model: answer.model, ms: entry.ms },
+          { role: 'Copilot', text: answer.analysis, model: answer.model, attempts: answer.attemptedModels.length, ms: entry.ms },
         ])
         type('')
       }
@@ -374,7 +370,7 @@ export default function Intelligence() {
           time: Date.now(),
           mode,
           status: 'ERROR',
-          model: selected.id,
+          model: model.id,
           ms: Math.round(performance.now() - started),
         }
         setAi((old) => ({
@@ -514,7 +510,7 @@ export default function Intelligence() {
       >
         <form className="pad stack" onSubmit={send}>
           <fieldset disabled={busy}> {modelSelect}</fieldset>
-          {model?.id === freeRouter && <small>OpenRouter will choose a free model for this request.</small>}
+          <small>Temporary failures can send this brief to up to three additional free models. Only include data approved for sharing.</small>
           {!chat && (
             <div className="grid grid-cols-3 gap-2" role="group" aria-label="Analysis mode">
               {modes.map(([key, label]) => (
@@ -542,7 +538,7 @@ export default function Intelligence() {
                       <>
                         <small>
                           {' '}
-                          · {m.model} · {m.ms} ms
+                          · {m.model} · {m.ms} ms{m.attempts > 1 ? ' (' + m.attempts + ' attempts)' : ''}
                         </small>
                         <Answer text={m.text} />
                       </>
@@ -559,7 +555,7 @@ export default function Intelligence() {
           )}
           {mode === 'deep' && (
             <p className="amber">
-              Up to 14 models · Higher quota use and longer response times. Confirmation required.
+              Up to 14 agents · Higher quota use and longer response times. Confirmation required.
             </p>
           )}
           {failure && <p role="alert">{failure} Refresh models under options.</p>}
@@ -600,15 +596,6 @@ export default function Intelligence() {
           </details>
 
           <small>Exclude credentials, personal information and confidential details.</small>
-          {fallback && !busy && (
-            <button type="button" className="btn" disabled={!draft.trim() || invalid || loading || !!failure}
-              onClick={(e) => {
-                choose(fallback.id)
-                send(e, fallback)
-              }}>
-              Retry with {fallback.name || fallback.id}
-            </button>
-          )}
           {error && (
             <p role="alert" className="amber">
               {error}

@@ -6,6 +6,9 @@ export function results(data) {
         .filter((a) => typeof a?.model === 'string' && typeof a?.status === 'string')
         .map((a) => ({
           model: a.model,
+          attemptedModels: Array.isArray(a.attemptedModels)
+            ? a.attemptedModels.filter((id) => typeof id === 'string').slice(0, 4)
+            : [a.model],
           agent: typeof a.agent === 'string' ? a.agent : 'Agent',
           status: a.status,
           errorCode: typeof a.errorCode === 'string' ? a.errorCode : undefined,
