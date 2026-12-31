@@ -28,6 +28,6 @@ After Maven packaging, run this in an interactive PowerShell terminal at the bac
 java -cp "target/classes;target/routemindai-backend/WEB-INF/lib/*" com.routemindai.servlet.Accounts your_allowed_username ADMIN
 ```
 
-Enter and confirm a unique 15–128 character password at the hidden prompt. The CLI stores a salt and PBKDF2-HMAC-SHA256 hash. Creating the first account enables sign-in. Additional roles exist in the schema and filter but cannot be provisioned through this CLI.
+Enter and confirm a unique 8–128 character password at the hidden prompt. The CLI stores a salt and PBKDF2-HMAC-SHA256 hash. Creating the first account enables sign-in. Additional roles exist in the schema and filter but cannot be provisioned through this CLI.
 
 For a separate synthetic installation see [EX26 setup and guarded cleanup](scripts/EX26-DEMO.md). The scripts modify records. Never apply them to operational data.
